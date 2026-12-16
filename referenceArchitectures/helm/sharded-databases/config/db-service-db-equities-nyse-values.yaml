@@ -1,12 +1,20 @@
 # Custom DB Service shard values for the NYSE equities shard.
 db:
   assembly:
+    # Name of the assembly file containing the database definition.
     filename: db-service-db-equities-assembly.yaml
+    # Assembly name used as the routing identifier for imports.
     name: equities_nyse
 
   stream:
+    # Defines the RT stream associated with this shard.
+    # The prefix and name must match the deployed RT stream, excluding the
+    # replica number. Associated pods are named
+    # `rt-db-service-db-equities-nyse-<replica>`.
     prefix: "rt-"
     name: "db-service-db-equities-nyse"
 
   labels:
+    # Applies routing labels to the shard assembly.
+    # Queries can use these labels to target the required shard.
     exchange: "nyse"

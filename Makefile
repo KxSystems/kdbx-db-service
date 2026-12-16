@@ -48,14 +48,14 @@ endif
 
 DBSERVICE_MAIN_REGISTRY ?= dev-registry.kxi-dev.kx.com/
 DBSERVICE_MAIN_TAG ?= latest
-DBSERVICE_MAIN_RT_TAG ?= 1.18.0
+DBSERVICE_MAIN_RT_TAG ?= 1.20.0
 DBSERVICE_RELEASE_ENV_FILE ?= $(CURDIR)/test/validation/release.env
 DBSERVICE_RELEASE_REGISTRY ?= $(strip $(shell . "$(DBSERVICE_RELEASE_ENV_FILE)" 2>/dev/null && printf '%s' "$$DS_REGISTRY"))
 DBSERVICE_RELEASE_TAG ?= $(strip $(shell . "$(DBSERVICE_RELEASE_ENV_FILE)" 2>/dev/null && printf '%s' "$$DS_TAG"))
 DBSERVICE_RELEASE_RT_TAG ?= $(strip $(shell . "$(DBSERVICE_RELEASE_ENV_FILE)" 2>/dev/null && printf '%s' "$$DS_RT_TAG"))
 DBSERVICE_LOCAL_REGISTRY ?=
 DBSERVICE_LOCAL_TAG ?= debug
-DBSERVICE_LOCAL_RT_TAG ?= 1.18.0-rc.26
+DBSERVICE_LOCAL_RT_TAG ?= 1.20.0
 DBSERVICE_Q_CLIENT_GITLAB_URL ?= https://gitlab.com/kxdev/kxinsights/data-services/dbservice-qclient.git
 DBSERVICE_Q_CLIENT_GITHUB_URL ?= https://github.com/KxSystems/kdbx-db-service-q-client.git
 DBSERVICE_Q_CLIENT_MAIN_REF ?= main
@@ -140,6 +140,10 @@ DBSERVICE_COMPOSE ?= docker compose -f docker-compose.yaml
 NOTEBOOK_TEST_COMPOSE ?= docker compose -f docker-compose.yaml -f test/compose/docker-compose.notebook-test-runner.yaml
 DBSERVICE_ENDPOINT ?= $(if $(NOTEBOOK_IMPORT_STATUS_ENDPOINT),$(NOTEBOOK_IMPORT_STATUS_ENDPOINT),http://localhost:8080)
 DBSERVICE_SERVICES ?= kx-db-rt kx-db-sm kx-db-da kx-db-rc kx-db-agg kx-db-gw
+# Sample UDFs that the notebooks call. Only the notebooks suite loads them;
+# see "Sample UDFs" in test/validation/README.md.
+DBSERVICE_UDF_COMPOSE ?= test/compose/docker-compose.sample-udfs.yaml
+DBSERVICE_CUSTOM_FILE ?= /code/custom.q
 DBSERVICE_CONTAINERS ?= notebook-test-runner-ci kx-db-rt kx-db-sm kx-db-da kx-db-rc kx-db-agg kx-db-gw
 DBSERVICE_RT_LOCAL_SOURCE ?= $(DBSERVICE_MAIN_REGISTRY)kxi-rt:$(DS_RT_TAG)
 DBSERVICE_RT_LOCAL_TARGET ?= kxi-rt:$(DS_RT_TAG)
@@ -186,7 +190,7 @@ dbservice-init-volumes:
 dbservice-seed-imports:
 	@if [ -d data/imports ]; then \
 		visible=1; \
-		for fixture in fxquote.csv.gz fxquote.parquet instruments.csv forex.csv fxquote-hdb/fxquote; do \
+		for fixture in quote.csv.gz quote.parquet master.csv trade.csv quote-hdb/quote; do \
 			if [ -e "data/imports/$$fixture" ] && ! docker exec kx-db-sm test -e "/imports/$$fixture"; then \
 				visible=0; \
 			fi; \
@@ -195,7 +199,7 @@ dbservice-seed-imports:
 			$(VALIDATION_STEP) "Copying sample imports into DB Service" "$(VALIDATION_LOG_DIR)/dbservice-setup.log" \
 				docker cp data/imports/. kx-db-sm:/imports/ || exit $$?; \
 		fi; \
-		for fixture in fxquote.csv.gz fxquote.parquet instruments.csv forex.csv fxquote-hdb/fxquote; do \
+		for fixture in quote.csv.gz quote.parquet master.csv trade.csv quote-hdb/quote; do \
 			if [ -e "data/imports/$$fixture" ]; then \
 				docker exec kx-db-sm test -e "/imports/$$fixture"; \
 			fi; \
@@ -218,11 +222,12 @@ dbservice-up: dbservice-local-image-tags dbservice-pull-images
 	fi
 	@mkdir -p data/db data/db/idb data/db/hdb data/imports data/logs data/rt/in data/rt/out data/rt/state data/rt/session
 	@if [ -d samples/data ]; then cp -R samples/data/. data/imports/; fi
-	@if [ -f samples/data/fxquote ]; then mkdir -p data/imports/fxquote-hdb; cp samples/data/fxquote data/imports/fxquote-hdb/fxquote; fi
+	@if [ -f samples/data/quote ]; then mkdir -p data/imports/quote-hdb; cp samples/data/quote data/imports/quote-hdb/quote; fi
 	@$(MAKE) dbservice-init-volumes
 	@$(VALIDATION_STEP) "Starting DB Service containers" "$(VALIDATION_LOG_DIR)/dbservice-setup.log" \
 		env DS_REGISTRY="$(DS_REGISTRY)" DS_TAG="$(DS_TAG)" DS_RT_TAG="$(DS_RT_TAG)" \
-		$(DBSERVICE_COMPOSE) up --force-recreate --remove-orphans -d $(DBSERVICE_SERVICES)
+		KXI_CUSTOM_FILE="$(if $(filter notebooks,$(TEST_SUITE)),$(DBSERVICE_CUSTOM_FILE))" \
+		$(DBSERVICE_COMPOSE) -f $(DBSERVICE_UDF_COMPOSE) up --force-recreate --remove-orphans -d $(DBSERVICE_SERVICES)
 	@if [ "$(VERBOSE)" = "1" ]; then printf '%s\n' '-> Waiting for DB Service at $(DBSERVICE_ENDPOINT)'; fi
 	@for i in $$(seq 1 60); do \
 		if NOTEBOOK_IMPORT_STATUS_ENDPOINT="$(DBSERVICE_ENDPOINT)" $(PYTHON) test/check_dbservice.py >/dev/null 2>&1; then \

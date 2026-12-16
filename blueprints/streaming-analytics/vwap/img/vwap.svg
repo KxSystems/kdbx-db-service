@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1394" height="858" viewBox="0 0 1394 858">
+  <defs>
+    <marker id="green-arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L12,6 L0,12 Z" fill="#56b34f"/>
+    </marker>
+    <marker id="black-arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L9,4.5 L0,9 Z" fill="#555555"/>
+    </marker>
+    <style>
+      .title { font: 700 28px Arial, sans-serif; fill: #202020; }
+      .zone-title { font: 700 28px Arial, sans-serif; fill: #202020; }
+      .node-title { font: 700 27px Arial, sans-serif; fill: #202020; }
+      .node-subtitle { font: 22px Arial, sans-serif; fill: #404040; }
+      .label { font: 22px Arial, sans-serif; fill: #404040; }
+      .data-line { fill: none; stroke: #56b34f; stroke-width: 4; marker-end: url(#green-arrow); }
+      .query-line { fill: none; stroke: #555555; stroke-width: 2.5; marker-end: url(#black-arrow); }
+    </style>
+  </defs>
+
+  <rect width="1394" height="858" fill="#ffffff"/>
+  <rect x="32" y="32" width="1330" height="793" rx="30" fill="#fafafa" stroke="#6a6a6a" stroke-width="2"/>
+  <text x="697" y="88" text-anchor="middle" class="title">VWAP blueprint on DB Service</text>
+
+  <rect x="50" y="140" width="350" height="400" rx="25" fill="#eeeeee" stroke="#888888" stroke-width="2"/>
+  <text x="225" y="192" text-anchor="middle" class="zone-title">Clients</text>
+
+  <rect x="560" y="140" width="780" height="400" rx="25" fill="#fff3c9" stroke="#e0ae31" stroke-width="2"/>
+  <text x="950" y="192" text-anchor="middle" class="zone-title">DB Service</text>
+
+  <rect x="560" y="590" width="780" height="200" rx="25" fill="#e1efdc" stroke="#71b45c" stroke-width="2"/>
+  <text x="1085" y="680" text-anchor="middle" class="zone-title">Blueprint overlay</text>
+  <text x="1085" y="718" text-anchor="middle" class="label">runs on top of DB Service</text>
+
+  <rect x="65" y="225" width="320" height="113" rx="14" fill="#ffffff" stroke="#202020" stroke-width="3"/>
+  <text x="225" y="275" text-anchor="middle" class="node-title">Your query</text>
+  <text x="225" y="312" text-anchor="middle" class="node-subtitle">curl</text>
+
+  <rect x="65" y="385" width="320" height="113" rx="14" fill="#ffffff" stroke="#202020" stroke-width="3"/>
+  <text x="225" y="435" text-anchor="middle" class="node-title">Sample publisher</text>
+  <text x="225" y="472" text-anchor="middle" class="node-subtitle">publish.q</text>
+
+  <rect x="590" y="225" width="230" height="113" rx="14" fill="#ffffff" stroke="#202020" stroke-width="3"/>
+  <text x="705" y="275" text-anchor="middle" class="node-title">Gateway</text>
+  <text x="705" y="312" text-anchor="middle" class="node-subtitle">query API</text>
+
+  <rect x="590" y="385" width="230" height="113" rx="14" fill="#ffffff" stroke="#202020" stroke-width="3"/>
+  <text x="705" y="435" text-anchor="middle" class="node-title">RT stream</text>
+  <text x="705" y="472" text-anchor="middle" class="node-subtitle">&lt;q :5002&gt;</text>
+
+  <rect x="980" y="225" width="330" height="273" rx="14" fill="#ffffff" stroke="#202020" stroke-width="3"/>
+  <text x="1145" y="280" text-anchor="middle" class="node-title">Database</text>
+  <text x="1145" y="360" text-anchor="middle" class="node-subtitle">analytictrade: input trades</text>
+  <text x="1145" y="420" text-anchor="middle" class="node-subtitle">vwapstate: running VWAP</text>
+
+  <rect x="590" y="630" width="230" height="120" rx="14" fill="#ffffff" stroke="#202020" stroke-width="3"/>
+  <text x="705" y="684" text-anchor="middle" class="node-title">VWAP engine</text>
+  <text x="705" y="721" text-anchor="middle" class="node-subtitle">RTE, analytic.q</text>
+
+  <path d="M385 281 H590" class="query-line"/>
+  <text x="487" y="269" text-anchor="middle" class="label">VWAP query</text>
+
+  <path d="M820 281 H980" class="query-line"/>
+  <text x="900" y="269" text-anchor="middle" class="label">query</text>
+
+  <path d="M385 441 H590" class="data-line"/>
+  <text x="487" y="429" text-anchor="middle" class="label">trades</text>
+
+  <path d="M820 441 H980" class="data-line"/>
+  <text x="900" y="429" text-anchor="middle" class="label">stored</text>
+
+  <path d="M640 498 V630" class="data-line"/>
+  <text x="628" y="573" text-anchor="end" class="label">trades</text>
+
+  <path d="M770 630 V498" class="data-line"/>
+  <text x="782" y="573" class="label">VWAP updates</text>
+</svg>

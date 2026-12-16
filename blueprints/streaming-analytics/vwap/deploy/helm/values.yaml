@@ -1,0 +1,14 @@
+# Build this runtime image using the q-rte chart's image/build.sh.
+image:
+  repository: q-rte
+  tag: local
+
+# Match the supplied license: kc.lic, k4.lic, or kx.lic.
+kxLicenseName: k4.lic
+
+rt:
+  # Target the existing DB Service RT stream, not the analytic release.
+  stream: db-service-single
+  replicas: 3
+  inputTables: [analytictrade]
+  outputTable: vwapstate

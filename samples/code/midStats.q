@@ -1,12 +1,12 @@
-// midStats.q - .fx.midStats UDA: average mid-price ((bid+ask)/2) and quote count
-// by sym over a time range. Self-contained; runs on the sample fxquote table.
+// midStats.q - .capmkts.midStats UDA: average mid-price ((bid+ask)/2) and quote count
+// by sym over a time range. Self-contained; runs on the sample quote table.
 //
 // A UDA is two functions registered with the Service Gateway: a query function
 // that runs on each Data Access process (once per storage tier), and an
 // aggregation function that combines those partial results into the final one.
 // Guide: https://code.kx.com/insights/api/database/uda/uda-creating.html
 
-\d .fx
+\d .capmkts
 
 // Query - runs per DAP tier. Returns partial count + sum of mid grouped by sym
 // (a sum, not an average, so the aggregation can combine tiers correctly).
@@ -19,7 +19,7 @@ midStatsQuery:{[table;startTS;endTS]
   //     table    {symbol}        (required) table to read
   //     startTS  {timestamp}     inclusive start of the time range
   //     endTS    {timestamp}     exclusive end of the time range
-  //     filter   {list}          functional where-clauses, e.g. enlist(within;`ts;(startTS;endTS))
+  //     filter   {list}          functional where-clauses, e.g. enlist(within;`time;(startTS;endTS))
   //     groupBy  {symbol|sym[]}  column(s) to group by
   //     agg      {dict}          derived / aggregated output columns
   //     (also accepts: sortCols, limit, fill, temporality, mmap)
@@ -78,12 +78,12 @@ metadata:
 
 // .kxi.registerUDA - register the UDA with the Service Gateway, binding the API
 //   name to its query + aggregation functions and metadata. Once registered it
-//   is callable over REST at /api/v0/fx/midStats.
+//   is callable over REST at /api/v1/capmkts/midStats.
 //   Doc: https://code.kx.com/insights/api/database/uda/uda-creating.html
 //   Signature: .kxi.registerUDA[det]   det {dict} - keys:
-//     name {symbol}         API name, e.g. `.fx.midStats
+//     name {symbol}         API name, e.g. `.capmkts.midStats
 //     query {symbol}        DAP-side query function name
 //     aggregation {symbol}  Aggregator-side function name (optional)
 //     metadata {list}       output of the .kxi.meta* helpers (optional)
 .kxi.registerUDA `name`query`aggregation`metadata!(
-  `.fx.midStats;`.fx.midStatsQuery;`.fx.midStatsAgg;metadata);
+  `.capmkts.midStats;`.capmkts.midStatsQuery;`.capmkts.midStatsAgg;metadata);

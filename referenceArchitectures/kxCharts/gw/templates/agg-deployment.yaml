@@ -60,7 +60,7 @@ spec:
               name: agg-tcp
           env:
             - name: KXI_NAME
-              value: sg_agg
+              value: {{ include "gw.fullname" . }}-agg
             - name: KXI_PORT
               value: {{ .Values.dbsAgg.service.port | quote }}
             {{- if .Values.dbsSidecar.enabled }}

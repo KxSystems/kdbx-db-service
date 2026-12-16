@@ -1,0 +1,20 @@
+{{- /*
+Shared packages volume. The gateway pods in this release and the Data Access and Storage Manager
+pods of every shard mount it at /packages, so deploy this chart before the shards.
+The guide copies packages to it with kubectl cp.
+*/ -}}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: db-service-sharded-packages
+  annotations:
+    helm.sh/resource-policy: keep
+  labels:
+    {{- include "db-service-api.labels" . | nindent 4 }}
+spec:
+  accessModes:
+    {{- toYaml .Values.packages.accessModes | nindent 4 }}
+  storageClassName: {{ .Values.packages.storageClassName }}
+  resources:
+    requests:
+      storage: {{ .Values.packages.size }}

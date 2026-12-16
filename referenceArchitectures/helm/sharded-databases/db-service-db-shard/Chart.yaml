@@ -28,5 +28,5 @@ dependencies:
     version: "0.1.0"
     repository: "file://../../../kxCharts/db"
   - name: rt
-    version: "1.18.1"
+    version: "1.20.0"
     repository: "file://../../../kxCharts/rt"

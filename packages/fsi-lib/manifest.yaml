@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=https://code.kx.com/insights/enterprise/packaging/schemas/package.json#/$defs/Manifest
+uuid: 2f4cd152-10c4-4c97-b22c-7c0d3fff87d5
+name: fsi-lib
+version: 1.4.7
+dependencies: []
+metadata:
+  description: Financial Services Industry Accelerator Library
+entrypoints:
+  default: src/fsi.default.q
+  aggregator: src/fsi.agg.q
+  data-access: src/fsi.da.q
+  resource-coordinator: src/fsi.rc.q
+  storage-manager: src/fsi.sm.q
+tables: {}
+databases: {}
+pipelines: {}
+views: {}
+patches: []

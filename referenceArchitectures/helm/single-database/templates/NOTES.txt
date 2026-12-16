@@ -1,3 +1,6 @@
+{{- if and (hasKey .Values "streamingPnl") .Values.streamingPnl.enabled }}
+{{- fail "Embedded P&L workloads have moved to blueprints/streaming-analytics/pnl. Follow its Helm migration instructions before upgrading DB Service." }}
+{{- end }}
 Installed DB Service single-database reference architecture
 =====================================================
 

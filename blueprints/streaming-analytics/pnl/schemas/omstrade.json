@@ -1,0 +1,16 @@
+{
+  "type": "partitioned", "prtnCol": "ts",
+  "sortColsDisk": ["sym"], "sortColsOrd": ["sym"],
+  "columns": [
+    {"name": "trddate", "type": "date",      "description": "Trade date"},
+    {"name": "ts",      "type": "timestamp", "attrDisk": "parted", "description": "Execution timestamp (UTC)"},
+    {"name": "sym",     "type": "symbol",    "attrMem": "grouped", "attrDisk": "parted", "description": "Instrument symbol"},
+    {"name": "tradeid", "type": "guid",      "description": "Unique trade identifier"},
+    {"name": "side",    "type": "symbol",    "description": "buy or sell"},
+    {"name": "qty",     "type": "long",      "description": "Executed quantity"},
+    {"name": "price",   "type": "float",     "description": "Execution price"},
+    {"name": "book",    "type": "symbol",    "description": "Account / book tag"},
+    {"name": "exch",    "type": "symbol",    "description": "Exchange / composite code"},
+    {"name": "ccy",     "type": "symbol",    "description": "Settlement currency"}
+  ]
+}

@@ -109,18 +109,21 @@ Create the table on both DB Service hosts:
 
 ```bash
 for host in host-a.example.com host-b.example.com; do
-  curl -s -X POST "http://${host}:8080/api/v0/tables/fxquote" \
+  curl -s -X POST "http://${host}:8080/api/v1/tables/quote" \
     -H "Accept: application/json" \
     -H "Content-Type: application/json" \
     -d '{
       "type": "partitioned",
-      "prtnCol": "ts",
+      "prtnCol": "time",
       "columns": [
-        {"name": "trddate", "type": "date"},
-        {"name": "ts", "type": "timestamp"},
         {"name": "sym", "type": "symbol"},
+        {"name": "time", "type": "timestamp"},
         {"name": "bid", "type": "float"},
-        {"name": "ask", "type": "float"}
+        {"name": "ask", "type": "float"},
+        {"name": "bsize", "type": "long"},
+        {"name": "asize", "type": "long"},
+        {"name": "mode", "type": "char"},
+        {"name": "ex", "type": "symbol"}
       ]
     }'
 done
@@ -130,16 +133,16 @@ Import the same rows into both DB Service hosts:
 
 ```bash
 for host in host-a.example.com host-b.example.com; do
-  curl -s -X POST "http://${host}:8080/api/v0/imports/data" \
+  curl -s -X POST "http://${host}:8080/api/v1/imports/data" \
     -H "Accept: application/json" \
     -H "Content-Type: application/json" \
     -d '{
-      "table": "fxquote",
+      "table": "quote",
       "data": [
-        ["2026-01-21", "2026-01-21T10:00:00.000", "EURUSD", 901.2, 901.3],
-        ["2026-01-21", "2026-01-21T10:00:01.000", "GBPUSD", 801.2, 801.3]
+        ["AAPL", "2026-01-21T10:00:00.000", 255.40, 255.50, 60, 45, "R", "Q"],
+        ["MSFT", "2026-01-21T10:00:01.000", 520.30, 520.42, 35, 80, "R", "Q"]
       ],
-      "columnNames": ["trddate", "ts", "sym", "bid", "ask"],
+      "columnNames": ["sym", "time", "bid", "ask", "bsize", "asize", "mode", "ex"],
       "insert_as": "rows"
     }'
 done
@@ -148,8 +151,8 @@ done
 Each import request returns its own job ID. Check each import job on the direct host that accepted it:
 
 ```bash
-curl -s "http://host-a.example.com:8080/api/v0/imports/{HOST_A_JOB_ID}"
-curl -s "http://host-b.example.com:8080/api/v0/imports/{HOST_B_JOB_ID}"
+curl -s "http://host-a.example.com:8080/api/v1/imports/{HOST_A_JOB_ID}"
+curl -s "http://host-b.example.com:8080/api/v1/imports/{HOST_B_JOB_ID}"
 ```
 
 ### Query data
@@ -157,17 +160,17 @@ curl -s "http://host-b.example.com:8080/api/v0/imports/{HOST_B_JOB_ID}"
 Query clients should use the load balancer:
 
 ```bash
-curl -s -X POST "http://load-balancer-host:8080/api/v0/query/sql" \
+curl -s -X POST "http://load-balancer-host:8080/api/v1/query/sql" \
   -H "Accept: application/json" \
   -H "Content-Type: application/json" \
-  -d '{"query": "SELECT * FROM fxquote"}'
+  -d '{"query": "SELECT * FROM quote"}'
 ```
 
 The load balancer only exposes these DB Service query endpoints:
 
-- `/api/v0/query/simple`
-- `/api/v0/query/sql`
-- `/api/v0/query/q`
+- `/api/v1/query/simple`
+- `/api/v1/query/sql`
+- `/api/v1/query/q`
 
 ## Configuration changes
 
@@ -192,37 +195,37 @@ After deploying Host A, Host B, and the load balancer, use these checks to confi
 Check that each direct DB Service host can see the table:
 
 ```bash
-curl -s "http://host-a.example.com:8080/api/v0/tables"
-curl -s "http://host-b.example.com:8080/api/v0/tables"
+curl -s "http://host-a.example.com:8080/api/v1/tables"
+curl -s "http://host-b.example.com:8080/api/v1/tables"
 ```
 
 Query each DB Service host directly and confirm that both return the same data:
 
 ```bash
-curl -s -X POST "http://host-a.example.com:8080/api/v0/query/sql" \
+curl -s -X POST "http://host-a.example.com:8080/api/v1/query/sql" \
   -H "Accept: application/json" \
   -H "Content-Type: application/json" \
-  -d '{"query": "SELECT * FROM fxquote"}'
+  -d '{"query": "SELECT * FROM quote"}'
 
-curl -s -X POST "http://host-b.example.com:8080/api/v0/query/sql" \
+curl -s -X POST "http://host-b.example.com:8080/api/v1/query/sql" \
   -H "Accept: application/json" \
   -H "Content-Type: application/json" \
-  -d '{"query": "SELECT * FROM fxquote"}'
+  -d '{"query": "SELECT * FROM quote"}'
 ```
 
 Query the imported data through the load balancer:
 
 ```bash
-curl -s -X POST "http://load-balancer-host:8080/api/v0/query/sql" \
+curl -s -X POST "http://load-balancer-host:8080/api/v1/query/sql" \
   -H "Accept: application/json" \
   -H "Content-Type: application/json" \
-  -d '{"query": "SELECT * FROM fxquote"}'
+  -d '{"query": "SELECT * FROM quote"}'
 ```
 
 Confirm non-query endpoints are rejected by the load balancer:
 
 ```bash
-curl -s "http://load-balancer-host:8080/api/v0/tables"
+curl -s "http://load-balancer-host:8080/api/v1/tables"
 ```
 
 ## Cleaning up

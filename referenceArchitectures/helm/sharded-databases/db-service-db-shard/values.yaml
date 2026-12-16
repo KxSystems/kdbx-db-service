@@ -1,6 +1,9 @@
 # Default values for db-service-db-shard.
 # This chart deploys one DB Service database shard and its RT stream.
+# This is a YAML-formatted file.
+# Declare variables to be passed into the subchart templates.
 
+# Anchor to set common values for the subcharts in this reference architecture.
 .common_values: &common_values
   imagePullSecrets:
     - name: kx-pull-secret
@@ -12,63 +15,128 @@
   #  - `"kx.lic"`
   kxLicenseName: "kc.lic"
 
+# Values for the db subchart.
+# @default -- `{}`
 db:
+  # Common values from the anchor at the top.
   <<: *common_values
 
+  # -- Defines whether the DB Service database has `lateData` enabled.
+  # See the DB Service documentation for more information.
   lateData: false
 
+  # -- Defines the RT stream associated with this DB Service database shard.
+  # The prefix and name must match the deployed RT stream, excluding the
+  # replica number. Associated pods are named `rt-<stream-name>-<replica>`.
   stream:
     prefix: "rt-"
     name: ""
-    replicas: 1
+    # -- Number of RT replicas expected by the DB Service database.
+    replicas: 3
 
   assembly:
+    # -- Assembly file loaded into the DB Service database.
+    # The file must be in the base directory of the db chart.
     filename: assembly.yaml
+    # -- Assembly name used as the routing identifier for imports.
     name: db
 
+  # DB Service database storage configuration.
+  # This must be configured before deployment.
+  # @default -- `{}`
   db:
+    # Intraday persistent storage configuration.
+    # @default -- `{}`
     idb:
+      # -- StorageClass used for the IDB persistent data storage.
+      # The StorageClass must support the access mode required by the db chart.
+      # More information: https://kubernetes.io/docs/concepts/storage/storage-classes/
       storageClassName: ""
-      size: ""
-    hdbt1:
-      storageClassName: ""
-      size: ""
-    imports:
-      enabled: false
-      mountPath: /imports
-      storageClassName: ""
+      # -- Size of the intraday persistent storage.
       size: ""
 
+    # HDB tier 1 persistent storage configuration.
+    # @default -- `{}`
+    hdbt1:
+      # -- StorageClass used for the HDB persistent data storage.
+      # The StorageClass must support the access mode required by the db chart.
+      # More information: https://kubernetes.io/docs/concepts/storage/storage-classes/
+      storageClassName: ""
+      # -- Size of the HDB tier 1 persistent storage.
+      size: ""
+
+    # File-import staging storage configuration.
+    # @default -- `{}`
+    imports:
+      # -- Enables a persistent staging volume for file imports.
+      enabled: false
+      # -- Path at which the import staging volume is mounted.
+      mountPath: /imports
+      # -- StorageClass used for the import staging volume.
+      storageClassName: ""
+      # -- Size of the import staging volume.
+      size: ""
+
+  # Data Access configuration.
+  # @default -- `{}`
   dbsDa:
+    # -- Overrides the DA image information.
     image:
+      # -- DA image tag.
       tag: "0.1.1-beta.1"
 
+    # -- Number of DA replicas.
     replicaCount: 1
 
+    # Service and port used by the DA.
+    # @default -- `{}`
     service:
+      # -- Exposed DA service port.
       port: 5080
 
+    # -- Storage assigned to RT replay logs for the DA.
     rtLogs:
       size: 2Gi
 
-    allowedSbxApis: .query.q,.query.sql
+    # -- Free-form query APIs available on the DA.
+    # Each API has security and performance implications.
+    allowedSbxApis: .query.q,.query.sql,.kxi.sql,.kxi.qsql,.kxi.sql2
+
+    # -- Prevents free-form query execution when enabled.
+    # When enabled, only API function queries are allowed.
     secureEnabled: false
+
+    # -- Name and port of the RC used to make this shard queryable.
+    # Set this to the fully qualified RC service address.
     rcAddr: ""
+
+    # -- Service class configuration under `elements.dap.instances` in the assembly.
     serviceClassConfig: dap
 
+    # -- Environment variables for the DA.
+    # If this list is overridden, include all required default values.
     envs:
       - name: KXI_LOG_FORMAT
         value: text
       - name: KXI_LOG_LEVELS
         value: default:trace
 
+  # Storage Manager configuration.
+  # @default -- `{}`
   dbsSm:
+    # -- Overrides the SM image information.
     image:
+      # -- SM image tag.
       tag: "0.1.1-beta.1"
 
+    # Service and port used by the SM.
+    # @default -- `{}`
     service:
+      # -- Exposed SM service port.
       port: 20001
 
+    # -- Environment variables for the SM.
+    # If this list is overridden, include all required default values.
     envs:
       - name: KXI_SM_OBJSTORE_CONVERSION
         value: "true"
@@ -77,14 +145,21 @@ db:
       - name: KXI_LOG_LEVELS
         value: default:trace
 
+# Values for the rt subchart.
+# @default -- `{}`
 rt:
+  # Common values from the anchor at the top.
   <<: *common_values
 
+  # -- Overrides the RT image information.
   image:
-    tag: "1.18.0"
+    tag: "1.20.0"
 
-  replicaCount: 1
+  # -- Number of RT replicas.
+  replicaCount: 3
 
+  # -- Additional RT environment variables.
+  # See the RT configuration documentation for available options.
   envs:
     - name: RT_LOGLEVEL_CONSOLE
       value: "INFO"
@@ -93,11 +168,20 @@ rt:
     - name: RT_LOG_LEADER
       value: "1"
 
+  # Provisions the Kubernetes Service used by RT workloads.
+  # @default -- `{}`
   service:
+    # -- Kubernetes Service type.
     type: "ClusterIP"
 
+  # Additional service for exposing RT outside the cluster.
+  # @default -- `{}`
   externalService:
+    # -- External RT services are disabled by default.
     enabled: false
 
+  # RT persistence configuration.
+  # @default -- `{}`
   persistence:
+    # -- Storage capacity requested by each RT PersistentVolumeClaim.
     capacity: 2Gi

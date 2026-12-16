@@ -1,0 +1,10 @@
+{
+  "type": "partitioned",
+  "prtnCol": "ts",
+  "columns": [
+    {"name": "ts", "type": "timestamp"},
+    {"name": "sym", "type": "symbol"},
+    {"name": "price", "type": "float"},
+    {"name": "size", "type": "long"}
+  ]
+}

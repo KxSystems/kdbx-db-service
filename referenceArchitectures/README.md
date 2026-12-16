@@ -1,6 +1,6 @@
 # DB Service Reference Architectures
 
-These examples show how to deploy DB Service in several common configurations. Choose a deployment architecture, then follow its README from start to finish.
+These examples show how to deploy DB Service in several common configurations. Choose the one that suits your needs, then follow its README from start to finish.
 
 ## Deployment architectures
 
@@ -11,12 +11,8 @@ These examples show how to deploy DB Service in several common configurations. C
 | [Single database](helm/single-database/) | Kubernetes and Helm | Run one DB Service database on Minikube or an existing Kubernetes cluster. |
 | [Sharded databases](helm/sharded-databases/) | Kubernetes and Helm | Run multiple database shards behind a shared gateway. |
 
-## Reusable workflows
-
-Workflows add complete data-processing examples to supported deployments.
-
-| Workflow | Purpose |
-|---|---|
-| [Streaming P&L](workflows/streaming-pnl/) | Generate prices and trades, calculate P&L using Python or q, and optionally display the results in KX Dashboard. |
-
 The Kubernetes architectures use the reusable Helm charts under [`kxCharts`](kxCharts/).
+
+Once DB Service is running, see the [blueprints](../blueprints/) for example workloads you can deploy alongside it.
+
+Before you change a reference architecture, read [How to use DB Service reference architectures](how-to-use.md). It sets out which parts you own and which parts to leave as supplied.

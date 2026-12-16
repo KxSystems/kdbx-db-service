@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "enabled": {"type": "boolean"},
+    "kxLicenseName": {"enum": ["kc.lic", "k4.lic", "kx.lic"]},
+    "image": {
+      "type": "object",
+      "properties": {
+        "repository": {"type": "string", "minLength": 1, "pattern": "^[^\\s]+$"},
+        "tag": {"type": "string", "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$"},
+        "pullPolicy": {"enum": ["Always", "IfNotPresent", "Never"]}
+      }
+    },
+    "code": {
+      "type": "object",
+      "properties": {
+        "entrypoint": {"type": "string"},
+        "source": {"type": "string"},
+        "extraFiles": {"type": "object", "additionalProperties": {"type": "string"}}
+      }
+    },
+    "args": {"type": "array", "items": {"type": ["string", "integer", "number"]}},
+    "logLevel": {"enum": ["DEBUG", "INFO", "WARN", "ERROR"]},
+    "rt": {
+      "type": "object",
+      "properties": {
+        "stream": {"type": "string"},
+        "inputStream": {"type": "string"},
+        "outputStream": {"type": "string"},
+        "prefix": {"type": "string"},
+        "namespace": {"type": "string"},
+        "replicas": {"type": "integer", "minimum": 1},
+        "publishPort": {"type": "integer", "minimum": 1, "maximum": 65535},
+        "subscribePort": {"type": "integer", "minimum": 1, "maximum": 65535},
+        "publishEndpoints": {"type": "array", "items": {"type": "string", "pattern": "^[^: /]+:[0-9]+$"}},
+        "subscribeEndpoints": {"type": "array", "items": {"type": "string", "pattern": "^[^: /]+:[0-9]+$"}},
+        "inputTables": {"type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"}},
+        "outputTable": {"type": "string", "pattern": "^$|^[A-Za-z_][A-Za-z0-9_]*$"},
+        "startPosition": {"enum": ["beginning", "latest"]},
+        "publisherId": {"type": "string", "minLength": 1}
+      }
+    },
+    "extraEnv": {
+      "type": "object",
+      "propertyNames": {"pattern": "^[A-Za-z_][A-Za-z0-9_]*$"},
+      "additionalProperties": {"type": "string"}
+    },
+    "persistence": {
+      "type": "object",
+      "properties": {"enabled": {"type": "boolean"}, "size": {"type": "string", "minLength": 1}, "storageClassName": {"type": "string"}}
+    }
+  }
+}

@@ -15,6 +15,7 @@ The example models two finance domains: equities trades split by exchange, and F
 - [Port-forward the gateway](#port-forward-the-gateway)
 - [Import data](#import-data)
 - [Query data](#query-data)
+- [Add custom code](#add-custom-code)
 - [Upgrade the deployment](#upgrade-the-deployment)
 - [Clean up](#clean-up)
 
@@ -64,6 +65,8 @@ This example separates database definitions from deployment settings.
 | `config/db-service-db-equities-nyse-values.yaml` | Sets the NYSE equities shard's assembly name, RT stream, and query-label values. |
 | `config/db-service-db-fx-emea-values.yaml` | Sets the EMEA FX shard's assembly name, RT stream, and query-label values. |
 | `config/db-service-db-fx-americas-values.yaml` | Sets the Americas FX shard's assembly name, RT stream, and query-label values. |
+
+For component settings, see the [gateway chart](../../kxCharts/gw/README.md) and [database chart](../../kxCharts/db/README.md).
 
 ## Prepare the environment
 
@@ -204,7 +207,7 @@ kubectl cp ./samples/eq-trade-nasdaq.csv \
   -c sm
 
 # Import the staged CSV into the table defined by the assembly.
-EQ_TRADE_NASDAQ_JOB_ID=$(curl -s -X POST "$GW_URL/api/v0/imports/files?assembly=equities_nasdaq" \
+EQ_TRADE_NASDAQ_JOB_ID=$(curl -s -X POST "$GW_URL/api/v1/imports/files?assembly=equities_nasdaq" \
   -H "Accept: application/json" \
   -H "Content-Type: application/json" \
   -d '{
@@ -217,7 +220,7 @@ EQ_TRADE_NASDAQ_JOB_ID=$(curl -s -X POST "$GW_URL/api/v0/imports/files?assembly=
   }' | jq -r '.jobId')
 
 # Check the import status.
-curl -s "$GW_URL/api/v0/imports/$EQ_TRADE_NASDAQ_JOB_ID?assembly=equities_nasdaq" \
+curl -s "$GW_URL/api/v1/imports/$EQ_TRADE_NASDAQ_JOB_ID?assembly=equities_nasdaq" \
   -H "Accept: application/json" | jq
 ```
 
@@ -233,7 +236,7 @@ kubectl cp ./samples/eq-trade-nyse.csv \
   -c sm
 
 # Import the staged CSV into the table defined by the assembly.
-EQ_TRADE_NYSE_JOB_ID=$(curl -s -X POST "$GW_URL/api/v0/imports/files?assembly=equities_nyse" \
+EQ_TRADE_NYSE_JOB_ID=$(curl -s -X POST "$GW_URL/api/v1/imports/files?assembly=equities_nyse" \
   -H "Accept: application/json" \
   -H "Content-Type: application/json" \
   -d '{
@@ -246,7 +249,7 @@ EQ_TRADE_NYSE_JOB_ID=$(curl -s -X POST "$GW_URL/api/v0/imports/files?assembly=eq
   }' | jq -r '.jobId')
 
 # Check the import status.
-curl -s "$GW_URL/api/v0/imports/$EQ_TRADE_NYSE_JOB_ID?assembly=equities_nyse" \
+curl -s "$GW_URL/api/v1/imports/$EQ_TRADE_NYSE_JOB_ID?assembly=equities_nyse" \
   -H "Accept: application/json" | jq
 ```
 
@@ -264,7 +267,7 @@ kubectl cp ./samples/fx-trade-emea.csv \
   -c sm
 
 # Import the staged CSV into the table defined by the assembly.
-FX_TRADE_EMEA_JOB_ID=$(curl -s -X POST "$GW_URL/api/v0/imports/files?assembly=fx_emea" \
+FX_TRADE_EMEA_JOB_ID=$(curl -s -X POST "$GW_URL/api/v1/imports/files?assembly=fx_emea" \
   -H "Accept: application/json" \
   -H "Content-Type: application/json" \
   -d '{
@@ -277,7 +280,7 @@ FX_TRADE_EMEA_JOB_ID=$(curl -s -X POST "$GW_URL/api/v0/imports/files?assembly=fx
   }' | jq -r '.jobId')
 
 # Check the import status.
-curl -s "$GW_URL/api/v0/imports/$FX_TRADE_EMEA_JOB_ID?assembly=fx_emea" \
+curl -s "$GW_URL/api/v1/imports/$FX_TRADE_EMEA_JOB_ID?assembly=fx_emea" \
   -H "Accept: application/json" | jq
 ```
 
@@ -293,7 +296,7 @@ kubectl cp ./samples/fx-trade-americas.csv \
   -c sm
 
 # Import the staged CSV into the table defined by the assembly.
-FX_TRADE_AMERICAS_JOB_ID=$(curl -s -X POST "$GW_URL/api/v0/imports/files?assembly=fx_americas" \
+FX_TRADE_AMERICAS_JOB_ID=$(curl -s -X POST "$GW_URL/api/v1/imports/files?assembly=fx_americas" \
   -H "Accept: application/json" \
   -H "Content-Type: application/json" \
   -d '{
@@ -306,7 +309,7 @@ FX_TRADE_AMERICAS_JOB_ID=$(curl -s -X POST "$GW_URL/api/v0/imports/files?assembl
   }' | jq -r '.jobId')
 
 # Check the import status.
-curl -s "$GW_URL/api/v0/imports/$FX_TRADE_AMERICAS_JOB_ID?assembly=fx_americas" \
+curl -s "$GW_URL/api/v1/imports/$FX_TRADE_AMERICAS_JOB_ID?assembly=fx_americas" \
   -H "Accept: application/json" | jq
 ```
 
@@ -332,7 +335,7 @@ The sample CSVs use fixed timestamps, so the query ranges below match the sample
 
 ```bash
 # Query the NASDAQ equities shard.
-curl -s -X POST "$GW_URL/api/v0/query/simple" \
+curl -s -X POST "$GW_URL/api/v1/query/simple" \
   -H "Accept: application/json" \
   -H "Content-Type: application/json" \
   -d '{
@@ -347,7 +350,7 @@ curl -s -X POST "$GW_URL/api/v0/query/simple" \
   }' | jq
 
 # Query the NYSE equities shard.
-curl -s -X POST "$GW_URL/api/v0/query/simple" \
+curl -s -X POST "$GW_URL/api/v1/query/simple" \
   -H "Accept: application/json" \
   -H "Content-Type: application/json" \
   -d '{
@@ -362,7 +365,7 @@ curl -s -X POST "$GW_URL/api/v0/query/simple" \
   }' | jq
 
 # Query both equities shards. Run both equities imports first to return rows from both shards.
-curl -s -X POST "$GW_URL/api/v0/query/simple" \
+curl -s -X POST "$GW_URL/api/v1/query/simple" \
   -H "Accept: application/json" \
   -H "Content-Type: application/json" \
   -d '{
@@ -380,7 +383,7 @@ curl -s -X POST "$GW_URL/api/v0/query/simple" \
 
 ```bash
 # Query the EMEA FX shard.
-curl -s -X POST "$GW_URL/api/v0/query/simple" \
+curl -s -X POST "$GW_URL/api/v1/query/simple" \
   -H "Accept: application/json" \
   -H "Content-Type: application/json" \
   -d '{
@@ -395,7 +398,7 @@ curl -s -X POST "$GW_URL/api/v0/query/simple" \
   }' | jq
 
 # Query the Americas FX shard.
-curl -s -X POST "$GW_URL/api/v0/query/simple" \
+curl -s -X POST "$GW_URL/api/v1/query/simple" \
   -H "Accept: application/json" \
   -H "Content-Type: application/json" \
   -d '{
@@ -410,7 +413,7 @@ curl -s -X POST "$GW_URL/api/v0/query/simple" \
   }' | jq
 
 # Query both FX shards. Run both FX imports first to return rows from both shards.
-curl -s -X POST "$GW_URL/api/v0/query/simple" \
+curl -s -X POST "$GW_URL/api/v1/query/simple" \
   -H "Accept: application/json" \
   -H "Content-Type: application/json" \
   -d '{
@@ -424,11 +427,53 @@ curl -s -X POST "$GW_URL/api/v0/query/simple" \
   }' | jq
 ```
 
+## Add custom code
+
+To load custom q code into DB Service, create a package and enable it for the components that need it.
+
+1. **Create the package.** In the [`packages/`](../../../packages/) directory, create a folder named `custom` for your package. Inside `custom`, create a `1.0.0` folder for this version and place your q files there. In the same `custom/1.0.0/` folder, create `manifest.yaml`. Under `entrypoints`, list each component that needs your code and the q file it should load e.g.
+
+   ```yaml
+   name: custom
+   version: 1.0.0
+   entrypoints:
+     aggregator: agg.q
+     resource-coordinator: rc.q
+     data-access: da.q
+     storage-manager: sm.q
+   ```
+
+2. **Copy the package to the cluster.** The gateway and all shards share the packages volume, so copy the package once through one shard's Storage Manager pod.
+
+   ```bash
+   kubectl cp ../../../packages/custom \
+     "${NAMESPACE}/${RELEASE_NAME_EQUITIES_NASDAQ}-db-sm-0:/packages" \
+     -c sm
+   ```
+
+3. **Enable the package.** In the values files below, find the `envs` list for each component listed under `entrypoints` in your manifest. If `KXI_PACKAGES` is missing, add an entry with `name: KXI_PACKAGES` and `value: "custom"`. If it already lists other packages, append `,custom` to the value, for example `value: "fsi-lib,custom"`.
+
+   | Component | Values file | `envs` list |
+   | --- | --- | --- |
+   | Aggregator | [`config/db-service-api-values.yaml`](config/db-service-api-values.yaml) | `gw.dbsAgg.envs` |
+   | Resource Coordinator | [`config/db-service-api-values.yaml`](config/db-service-api-values.yaml) | `gw.dbsRc.envs` |
+   | Data Access | [`config/db-service-db-shard-values.yaml`](config/db-service-db-shard-values.yaml) | `db.dbsDa.envs` |
+   | Storage Manager | [`config/db-service-db-shard-values.yaml`](config/db-service-db-shard-values.yaml) | `db.dbsSm.envs` |
+
+4. **Apply the changes.** Follow [Upgrade the deployment](#upgrade-the-deployment).
+
+### Load the fsi-lib package
+
+DB Service includes the [KX FSI Library](https://code.kx.com/accelerators/fsi-lib-overview.html) in `../../../packages/fsi-lib`. Follow steps 2–4 using `fsi-lib` as the package name. Enable it for all four components.
+
 ## Upgrade the deployment
 
 Use `helm upgrade` with the same values files used during installation.
 
 ```bash
+helm dependency build ./db-service-api
+helm dependency build ./db-service-db-shard
+
 helm upgrade "$RELEASE_NAME_API" ./db-service-api \
   -f "$VALUESFILE_API" \
   -n "$NAMESPACE"
@@ -473,6 +518,12 @@ kubectl delete pvc db-service-db-equities-nasdaq-imports -n "$NAMESPACE"
 kubectl delete pvc db-service-db-equities-nyse-imports -n "$NAMESPACE"
 kubectl delete pvc db-service-db-fx-emea-imports -n "$NAMESPACE"
 kubectl delete pvc db-service-db-fx-americas-imports -n "$NAMESPACE"
+```
+
+Delete the packages volume when it is no longer needed:
+
+```bash
+kubectl delete pvc db-service-sharded-packages -n "$NAMESPACE"
 ```
 
 Deleting the Helm releases does not delete the associated volumes by default, allowing data to persist across redeployments. Delete retained volumes manually when they are no longer required.

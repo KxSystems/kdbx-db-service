@@ -1,0 +1,11 @@
+{
+  "type": "splayed_mem",
+  "primaryKeys": ["trddate", "sym"],
+  "columns": [
+    {"name": "trddate", "type": "date"},
+    {"name": "sym", "type": "symbol"},
+    {"name": "notional", "type": "float"},
+    {"name": "volume", "type": "long"},
+    {"name": "vwap", "type": "float"}
+  ]
+}

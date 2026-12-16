@@ -1,0 +1,136 @@
+{{- if .Values.enabled }}
+{{- include "q-rte.validate" . }}
+{{- $inputStream := tpl (default .Values.rt.stream .Values.rt.inputStream) . }}
+{{- $outputStream := tpl (default .Values.rt.stream .Values.rt.outputStream) . }}
+{{- $publish := join "," .Values.rt.publishEndpoints }}
+{{- $subscribe := join "," .Values.rt.subscribeEndpoints }}
+{{- if not $publish }}
+{{- $publish = include "q-rte.endpoints" (dict "root" . "stream" $outputStream "port" .Values.rt.publishPort) }}
+{{- end }}
+{{- if not $subscribe }}
+{{- $subscribe = include "q-rte.endpoints" (dict "root" . "stream" $inputStream "port" .Values.rt.subscribePort) }}
+{{- end }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "q-rte.fullname" . }}
+  labels:
+    {{- include "q-rte.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  # A stateful analytic must not overlap with another copy during an upgrade.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: q-rte
+      app.kubernetes.io/instance: {{ .Release.Name | quote }}
+  template:
+    metadata:
+      annotations:
+        checksum/code: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+      labels:
+        {{- include "q-rte.labels" . | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 30
+      imagePullSecrets:
+        {{- toYaml .Values.imagePullSecrets | nindent 8 }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: analytic
+          image: {{ printf "%s:%s" .Values.image.repository .Values.image.tag | quote }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          workingDir: /opt/analytic
+          command: [/opt/kx/l64/q]
+          args:
+            - {{ printf "/opt/analytic/%s" .Values.code.entrypoint | quote }}
+            - "-q"
+            {{- range .Values.args }}
+            - {{ . | quote }}
+            {{- end }}
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          env:
+            - name: QHOME
+              value: /opt/kx
+            - name: QLIC
+              value: /opt/kx/lic
+            - name: ANALYTIC_DIR
+              value: /opt/analytic
+            - name: RT_QPK_DIR
+              value: /opt/kx/app/rt
+            - name: RT_LOG_PATH
+              value: /var/lib/rt
+            - name: RT_LOGLEVEL_CONSOLE
+              value: {{ .Values.rt.logLevel | quote }}
+            - name: RT_LOGFORMAT_CONSOLE
+              value: txt
+            - name: ANALYTIC_LOG_LEVEL
+              value: {{ .Values.logLevel | quote }}
+            - name: RT_STREAM
+              value: {{ tpl .Values.rt.stream . | quote }}
+            - name: RT_INPUT_STREAM
+              value: {{ $inputStream | quote }}
+            - name: RT_OUTPUT_STREAM
+              value: {{ $outputStream | quote }}
+            - name: RT_PUBLISH_ENDPOINTS
+              value: {{ $publish | quote }}
+            - name: RT_SUB_ENDPOINTS
+              value: {{ $subscribe | quote }}
+            - name: RT_SUB_PORT
+              value: {{ .Values.rt.subscribePort | quote }}
+            - name: RT_INPUT_TABLES
+              value: {{ join "," .Values.rt.inputTables | quote }}
+            - name: RT_OUTPUT_TABLE
+              value: {{ .Values.rt.outputTable | quote }}
+            - name: RT_START_POSITION
+              value: {{ .Values.rt.startPosition | quote }}
+            - name: RT_PUBLISHER_ID
+              value: {{ tpl .Values.rt.publisherId . | quote }}
+            {{- range $name, $value := .Values.extraEnv }}
+            - name: {{ $name }}
+              value: {{ $value | quote }}
+            {{- end }}
+          volumeMounts:
+            - name: code
+              mountPath: /opt/analytic
+              readOnly: true
+            - name: license
+              mountPath: /opt/kx/lic
+              readOnly: true
+            - name: rt-log
+              mountPath: /var/lib/rt
+      volumes:
+        - name: code
+          configMap:
+            name: {{ include "q-rte.fullname" . }}
+        - name: license
+          secret:
+            secretName: {{ .Values.licenseSecret.name }}
+            items:
+              - key: {{ .Values.licenseSecret.key }}
+                path: {{ .Values.kxLicenseName }}
+        - name: rt-log
+          {{- if .Values.persistence.enabled }}
+          persistentVolumeClaim:
+            claimName: {{ include "q-rte.fullname" . }}
+          {{- else }}
+          emptyDir: {}
+          {{- end }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+{{- end }}

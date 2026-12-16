@@ -62,7 +62,7 @@ spec:
               value: "/opt/kx/sidecarConfig/config.json"
             {{- end }}
             - name: KXI_NAME
-              value: sg_rc
+              value: {{ include "gw.fullname" . }}-rc
             - name: KXI_PORT
               value: {{ .Values.dbsRc.service.port | quote }}
             - name: KXI_ALLOWED_SBX_APIS

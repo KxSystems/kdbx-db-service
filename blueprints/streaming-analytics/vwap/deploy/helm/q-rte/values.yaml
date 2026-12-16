@@ -1,0 +1,123 @@
+# -- Deploy one q real-time engine as an independent Helm release.
+enabled: true
+
+image:
+  # -- Build this runtime image with image/build.sh; it is not a published KX image.
+  # The image must provide q at /opt/kx/l64/q and the RT package at /opt/kx/app/rt.
+  repository: q-rte
+  # -- Tag of the runtime image.
+  tag: local
+  # -- Image pull policy.
+  pullPolicy: IfNotPresent
+
+imagePullSecrets:
+  # -- Secret used to pull the runtime image.
+  - name: kx-pull-secret
+
+# -- Filename expected by the supplied license: kc.lic, k4.lic, or kx.lic.
+kxLicenseName: kc.lic
+licenseSecret:
+  # -- Secret that holds the KX license.
+  name: kx-license
+  # -- Key in the secret that holds the license.
+  key: license
+
+code:
+  # -- Filename mounted under /opt/analytic and passed to the q executable.
+  entrypoint: analytic.q
+  # -- Supply the file contents with --set-file code.source=/path/to/your.q.
+  # The file is stored in a ConfigMap: keep it small and do not put secrets in it.
+  source: ""
+  # -- Optional supporting files, keyed by filename. rte.q is reserved for the RTE helper.
+  extraFiles: {}
+
+# -- Extra q command-line arguments, added after the entrypoint and -q.
+# Use one list item per argument, for example ["-s", "4"] for four secondary threads
+# or ["-p", "5000"] to open a port for development.
+# The chart does not create a Service for that port; reach it with kubectl port-forward.
+# Full details: https://code.kx.com/q/basics/cmdline/
+args: []
+
+# -- Lowest level written by the helper's .rte.debug, .rte.info, .rte.warn and .rte.error:
+# DEBUG, INFO, WARN or ERROR. This is your q code's logging, separate from rt.logLevel.
+logLevel: INFO
+
+rt:
+  # -- Required: the existing DB Service or shard RT stream, not this release's name.
+  stream: ""
+  # -- Optional: stream to subscribe to. Empty uses rt.stream.
+  # A separate input or output stream must already exist as its own RT deployment;
+  # this chart does not create streams.
+  inputStream: ""
+  # -- Optional: stream to publish to. Empty uses rt.stream.
+  # DB Service only stores results published to a stream it reads.
+  outputStream: ""
+  # -- RT pod/service prefix and replica count must match the target RT deployment.
+  # With separate input and output streams, both must use this prefix and replica count,
+  # or you must set rt.publishEndpoints and rt.subscribeEndpoints.
+  prefix: rt-
+  # -- Number of replicas in the target RT deployment.
+  replicas: 3
+  # -- Leave empty for the current namespace; set when RT is in another namespace.
+  namespace: ""
+  # -- RT port used for publishing.
+  publishPort: 5002
+  # -- Filtered subscriptions use RT's subscriber port, not its log-replication port.
+  subscribePort: 5003
+  # -- Override generated RT addresses if needed, as host:port strings (without ':').
+  publishEndpoints: []
+  # -- Use filtered-subscriber endpoints, normally on port 5003.
+  subscribeEndpoints: []
+  # -- Required: server-side table filter. Do not include the output table.
+  inputTables: []
+  # -- Required: result table already defined in DB Service.
+  # For sharded DB Service, define it in the target assembly and use its labels when querying.
+  outputTable: ""
+  # -- beginning replays retained input; latest starts with new events only.
+  startPosition: beginning
+  # -- Stable publisher identity.
+  # Must be unique among publishers on this stream.
+  publisherId: "{{ .Release.Name }}-q-rte"
+  # -- Console log level of the RT client library, not of your q code.
+  logLevel: ERROR
+
+persistence:
+  # -- Retains the RT publisher's delivery logs across pod replacement, not q calculation state.
+  enabled: true
+  # -- Empty uses the cluster's default ReadWriteOnce StorageClass.
+  storageClassName: ""
+  # -- Size of the publisher-log volume.
+  size: 1Gi
+
+# -- Additional environment variables for your q code; built-in RT/runtime names are reserved.
+extraEnv: {}
+resources:
+  requests:
+    # -- CPU request.
+    cpu: 100m
+    # -- Memory request.
+    memory: 256Mi
+  limits:
+    # -- Memory limit.
+    memory: 1Gi
+podSecurityContext:
+  # -- Refuse to run the pod as root.
+  runAsNonRoot: true
+  # -- User ID the pod runs as.
+  runAsUser: 65534
+  # -- Group ID the pod runs as.
+  runAsGroup: 65534
+  # -- Group that owns the mounted volumes.
+  fsGroup: 65534
+securityContext:
+  # -- Stop the container gaining extra privileges.
+  allowPrivilegeEscalation: false
+  capabilities:
+    # -- Linux capabilities removed from the container.
+    drop: [ALL]
+# -- Node labels the analytic's pod must match.
+nodeSelector: {}
+# -- Tolerations for the analytic's pod.
+tolerations: []
+# -- Affinity rules for the analytic's pod.
+affinity: {}

@@ -1,0 +1,170 @@
+# Connect to an existing DB Service deployment. This chart does not deploy it.
+dbService:
+  release: db-service-single
+  # Leave empty to use <dbService.release>-gw-sg in this namespace.
+  gatewayHost: ""
+
+rt:
+  # The DB Service stream, not this blueprint's Helm release name.
+  stream: db-service-single
+  prefix: rt-
+  replicas: 3
+  # Leave empty for services in the blueprint's namespace.
+  namespace: ""
+  publishPort: 5002
+  subscribePort: 5003
+  # Optional host:port lists instead of generated service names.
+  publishEndpoints: []
+  subscribeEndpoints: []
+
+license:
+  secretName: kx-license
+  secretKey: license
+  fileName: k4.lic
+
+podSecurityContext:
+  fsGroup: 65534
+  runAsUser: 65534
+  runAsNonRoot: true
+
+securityContext:
+  readOnlyRootFilesystem: false
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop: [ALL]
+
+streamingPnl:
+  enabled: true
+
+  # Deploy all three streaming workloads using either "python" or "q".
+  implementation: python
+
+  imageRegistry: ""
+  imageTag: local
+
+  imagePullSecrets:
+    - name: kx-pull-secret
+
+  persistence:
+    enabled: true
+    storageClassName: ""
+    accessModes:
+      - ReadWriteOnce
+    size: 1Gi
+
+  rt:
+    logLevel: error
+
+  q:
+    # This dedicated workload image contains q, an unpacked rt.qpk, and the
+    # three q scripts, including the P&L RTE. Build it with
+    # scripts/build-images.sh in the P&L blueprint directory.
+    rtQpkDir: /opt/kx/app/rt
+    image:
+      repository: sim-streaming-pnl-q
+      # Leave empty to inherit streamingPnl.imageTag.
+      tag: ""
+      pullPolicy: IfNotPresent
+
+  simulation:
+    # Leave empty to use the built-in 15-instrument universe.
+    symbols: ""
+    tickerSuffix: US
+    exchange: US
+    currency: USD
+
+  workloads:
+    marketdata:
+      subscribe: false
+      qSubscribe: false
+      image:
+        repository: sim-marketdata
+        pullPolicy: IfNotPresent
+      env:
+        - name: RT_CLIENT_NAME
+          value: dbs-mdpub
+        - name: MD_TABLE
+          value: mdquote
+        - name: MD_TICK_INTERVAL
+          value: "1.0"
+        - name: MD_VOL_BPS
+          value: "5"
+        - name: MD_SPREAD_BPS
+          value: "2"
+        - name: MD_MEAN_REVERT
+          value: "0.02"
+        - name: MD_SEED
+          value: ""
+        - name: MD_LOG_EVERY
+          value: "100"
+      resources: {}
+
+    oms:
+      subscribe: false
+      qSubscribe: false
+      image:
+        repository: sim-oms
+        pullPolicy: IfNotPresent
+      env:
+        - name: RT_CLIENT_NAME
+          value: dbs-omspub
+        - name: OMS_TABLE
+          value: omstrade
+        - name: OMS_TRADES_PER_SEC
+          value: "3"
+        - name: OMS_BOOKS
+          value: ALPHA,BETA,GAMMA,DELTA,MACRO
+        - name: OMS_REF_SOURCE
+          value: dbservice
+        - name: OMS_DBS_ENDPOINT
+          value: 'http://{{ default (printf "%s-gw-sg" .Values.dbService.release) .Values.dbService.gatewayHost }}:8080'
+        - name: OMS_DBS_QIPC_ENDPOINT
+          value: '{{ default (printf "%s-gw-sg" .Values.dbService.release) .Values.dbService.gatewayHost }}:5040'
+        - name: OMS_REF_TABLE
+          value: mdquote
+        - name: OMS_REF_LOOKBACK_SECS
+          value: "60"
+        - name: OMS_REF_LIMIT
+          value: "5000"
+        - name: OMS_REF_REFRESH_SECS
+          value: "1"
+        - name: OMS_SLIPPAGE_BPS
+          value: "1"
+        - name: OMS_SEED
+          value: ""
+        - name: OMS_LOG_EVERY
+          value: "50"
+      resources: {}
+
+    # The P&L workload is an RTE: it subscribes to the two input tables,
+    # maintains keyed state, and republishes derived pnlstate rows.
+    pnl:
+      subscribe: true
+      qSubscribe: true
+      image:
+        repository: sim-pnl
+        pullPolicy: IfNotPresent
+      env:
+        - name: RT_SUB_POSITION
+          value: "0"
+        - name: PNL_PUB_CLIENT_NAME
+          value: dbs-pnlpub
+        - name: PNL_SUB_CLIENT_NAME
+          value: dbs-pnlsub
+        - name: PNL_TABLE
+          value: pnlstate
+        - name: PNL_QUOTE_TABLE
+          value: mdquote
+        - name: PNL_TRADE_TABLE
+          value: omstrade
+        - name: PNL_KEY
+          value: sym+book
+        - name: PNL_MARK_PRICE
+          value: mid
+        - name: PNL_MIN_PUBLISH_INTERVAL
+          value: "5"
+        - name: PNL_WARMUP_LAG
+          value: "5"
+        - name: PNL_LOG_EVERY
+          value: "100"
+      resources: {}

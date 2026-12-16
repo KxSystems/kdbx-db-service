@@ -28,4 +28,3 @@
 README.md.gotmpl
 
 # Optional charts installed as separate Helm releases
-pnl-dashboard/

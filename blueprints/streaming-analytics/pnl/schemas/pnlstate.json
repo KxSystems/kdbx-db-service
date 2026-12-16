@@ -1,0 +1,16 @@
+{
+  "type": "splayed_mem",
+  "primaryKeys": ["sym", "book"],
+  "columns": [
+    {"name": "sym",        "type": "symbol", "description": "Instrument symbol (key)"},
+    {"name": "book",       "type": "symbol", "description": "Account / book tag (key)"},
+    {"name": "position",   "type": "long",   "description": "Net signed position; + long, - short"},
+    {"name": "avgcost",    "type": "float",  "description": "Weighted-average cost of the open position"},
+    {"name": "markpx",     "type": "float",  "description": "Mark price last used for unrealized"},
+    {"name": "realized",   "type": "float",  "description": "Cumulative realized P&L; never restated"},
+    {"name": "unrealized", "type": "float",  "description": "Unrealized P&L at markpx"},
+    {"name": "totalpnl",   "type": "float",  "description": "realized + unrealized"},
+    {"name": "trades",     "type": "long",   "description": "Fills applied to this key"},
+    {"name": "lastupd",    "type": "timestamp", "description": "Last recalculation (UTC)"}
+  ]
+}
