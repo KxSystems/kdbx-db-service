@@ -1,4 +1,5 @@
 # Minimum values overrides for the db-service-api chart.
+# Anchor to set common values for the gateway subchart.
 .common_values: &common_values
   imagePullSecrets:
     - name: kx-pull-secret
@@ -10,14 +11,26 @@
   #  - kx.lic
   kxLicenseName: "k4.lic"
 
+# Values for the gw subchart.
+# @default -- `{}`
 gw:
+  # Common values from the anchor at the top.
   <<: *common_values
 
+  # Resource Coordinator configuration.
   dbsRc:
+    # -- Exposed RC service port.
     service:
       port: 5050
-    allowedSbxApis: .query.q,.query.sql
+
+    # -- Free-form query APIs available on the RC.
+    # Each API has security and performance implications.
+    allowedSbxApis: .query.q,.query.sql,.kxi.sql,.kxi.qsql,.kxi.sql2
+
+    # -- Environment variables for the Resource Coordinator.
+    # If this list is overridden, include all required default values.
     envs:
+      # -- Allows results from available shards when another routed DA is unavailable.
       - name: KXI_ALLOW_PARTIAL_LABELS
         value: "true"
       - name: QLIC
@@ -26,13 +39,51 @@ gw:
         value: text
       - name: KXI_LOG_LEVELS
         value: default:trace
+      # Packages: KXI_PACKAGES lists the packages this process loads from the shared packages volume,
+      # separated by commas with no spaces. See "Add custom code" in the README.
+      - name: KX_PACKAGE_PATH
+        value: /packages
+      - name: KXI_PACKAGES
+        value: ""
 
+    # Mounts the shared packages volume, which this chart creates.
+    volumes:
+      - name: packages
+        persistentVolumeClaim:
+          claimName: db-service-sharded-packages
+    volumeMounts:
+      - name: packages
+        mountPath: /packages
+        readOnly: true
+
+  # Aggregator configuration.
   dbsAgg:
+    # -- Environment variables for the Aggregator.
     envs:
+      # -- License directory used by the Aggregator.
       - name: QLIC
         value: /opt/kx/lic
+      # Packages: KXI_PACKAGES lists the packages this process loads from the shared packages volume,
+      # separated by commas with no spaces. See "Add custom code" in the README.
+      - name: KX_PACKAGE_PATH
+        value: /packages
+      - name: KXI_PACKAGES
+        value: ""
 
+    # Mounts the shared packages volume, which this chart creates.
+    volumes:
+      - name: packages
+        persistentVolumeClaim:
+          claimName: db-service-sharded-packages
+    volumeMounts:
+      - name: packages
+        mountPath: /packages
+        readOnly: true
+
+  # Service Gateway configuration.
   dbsSg:
+    # -- Storage Manager addresses made available to the Service Gateway.
+    # Update these entries if any shard release names change.
     smAddrs:
       - name: equities_nasdaq
         addr: db-service-db-equities-nasdaq-db-sm:20001
@@ -42,8 +93,12 @@ gw:
         addr: db-service-db-fx-emea-db-sm:20001
       - name: fx_americas
         addr: db-service-db-fx-americas-db-sm:20001
+
+    # -- Environment variables for the Service Gateway.
     envs:
+      # -- License directory used by the Service Gateway.
       - name: QLIC
         value: /opt/kx/lic
+      # -- Uses soft label affinity when routing queries across shards.
       - name: KXI_SCOPE_AFFINITY
         value: soft

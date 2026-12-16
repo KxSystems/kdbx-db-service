@@ -1,5 +1,5 @@
 {
-  "name": "dbs-fxpub",
+  "name": "dbs-quotepub",
   "useSslRt": false,
   "topics": { "insert": "data" },
   "insert": { "insert": [":localhost:5002"] }

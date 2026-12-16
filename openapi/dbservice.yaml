@@ -18,7 +18,7 @@ tags:
 - name: Configuration
   description: Export DB Service configuration artifacts.
 paths:
-  /api/v0/query/simple:
+  /api/v1/query/simple:
     post:
       tags:
       - Query
@@ -142,24 +142,24 @@ paths:
         label: Python
         source: |
           session.query_simple(
-              table="fxquote",
+              table="quote",
               startTS="2026.03.02D00:00:00.000",
               endTS="2026.03.03D00:00:00.000",
-              sortCols=["ts"],
+              sortCols=["time"],
               limit=5,
           )
       - lang: q
         label: q
         source: |
-          session.querySimple[`fxquote;([startTS:2026.03.02D;endTS:2026.03.03D;sortCols:enlist"ts";limit:5])]
+          session.querySimple[`quote;([startTS:2026.03.02D;endTS:2026.03.03D;sortCols:enlist"time";limit:5])]
       - lang: cURL
         label: cURL (single assembly)
         source: |
-          curl -s -X POST "http://localhost:8080/api/v0/query/simple" \
+          curl -s -X POST "http://localhost:8080/api/v1/query/simple" \
             -H "Accept: application/json" \
             -H "Content-Type: application/json" \
             -d '{
-              "table": "fxquote",
+              "table": "quote",
               "startTS": "2026.03.02D00:00:00",
               "endTS": "2026.03.03D00:00:00",
               "limit": 2
@@ -167,11 +167,11 @@ paths:
       - lang: cURL
         label: cURL (multi-assembly)
         source: |
-          curl -s -X POST "http://localhost:8080/api/v0/query/simple" \
+          curl -s -X POST "http://localhost:8080/api/v1/query/simple" \
             -H "Accept: application/json" \
             -H "Content-Type: application/json" \
             -d '{
-              "table": "fxquote",
+              "table": "quote",
               "startTS": "2026.03.02D00:00:00",
               "endTS": "2026.03.03D00:00:00",
               "scope": {
@@ -179,7 +179,7 @@ paths:
               },
               "limit": 2
             }' | jq
-  /api/v0/query/preview:
+  /api/v1/query/preview:
     post:
       tags:
       - Query
@@ -281,7 +281,7 @@ paths:
         label: Python
         source: |
           session.query_preview(
-              table="fxquote",
+              table="quote",
               startTS="2026.03.02D00:00:00.000",
               endTS="2026.03.03D00:00:00.000",
               limit=5,
@@ -289,15 +289,15 @@ paths:
       - lang: q
         label: q
         source: |
-          session.queryPreview[`fxquote;([startTS:2026.03.02D;endTS:2026.03.03D;limit:5])]
+          session.queryPreview[`quote;([startTS:2026.03.02D;endTS:2026.03.03D;limit:5])]
       - lang: cURL
         label: cURL (single assembly)
         source: |
-          curl -s -X POST "http://localhost:8080/api/v0/query/preview" \
+          curl -s -X POST "http://localhost:8080/api/v1/query/preview" \
             -H "Accept: application/json" \
             -H "Content-Type: application/json" \
             -d '{
-              "table": "fxquote",
+              "table": "quote",
               "startTS": "2026.03.02D00:00:00",
               "endTS": "2026.03.03D00:00:00",
               "limit": 5
@@ -305,11 +305,11 @@ paths:
       - lang: cURL
         label: cURL (multi-assembly)
         source: |
-          curl -s -X POST "http://localhost:8080/api/v0/query/preview" \
+          curl -s -X POST "http://localhost:8080/api/v1/query/preview" \
             -H "Accept: application/json" \
             -H "Content-Type: application/json" \
             -d '{
-              "table": "fxquote",
+              "table": "quote",
               "startTS": "2026.03.02D00:00:00",
               "endTS": "2026.03.03D00:00:00",
               "scope": {
@@ -317,7 +317,7 @@ paths:
               },
               "limit": 5
             }' | jq
-  /api/v0/query/sql:
+  /api/v1/query/sql:
     post:
       tags:
       - Query
@@ -397,26 +397,26 @@ paths:
       - lang: Python
         label: Python
         source: |
-          session.query_sql(query="SELECT * FROM instruments WHERE category LIKE 'EM'")
+          session.query_sql(query="SELECT * FROM master WHERE securityType LIKE 'ETF'")
       - lang: q
         label: q
         source: |
-          session.querySQL["SELECT * FROM instruments WHERE category LIKE 'EM'"]
+          session.querySQL["SELECT * FROM master WHERE securityType LIKE 'ETF'"]
       - lang: cURL
         label: cURL (single assembly)
         source: |
-          curl -s -X POST "http://localhost:8080/api/v0/query/sql" \
+          curl -s -X POST "http://localhost:8080/api/v1/query/sql" \
             -H "Accept: application/json" \
             -H "Content-Type: application/json" \
-            -d '{"query": "SELECT * FROM instruments WHERE category LIKE '\''EM'\''"}' | jq
+            -d '{"query": "SELECT * FROM master WHERE securityType LIKE '\''ETF'\''"}' | jq
       - lang: cURL
         label: cURL (multi-assembly)
         source: |
-          curl -s -X POST "http://localhost:8080/api/v0/query/sql" \
+          curl -s -X POST "http://localhost:8080/api/v1/query/sql" \
             -H "Accept: application/json" \
             -H "Content-Type: application/json" \
-            -d '{"query": "SELECT * FROM instruments WHERE category LIKE '\''EM'\''", "scope": {"assembly": "marketdata-emea"}}' | jq
-  /api/v0/query/q:
+            -d '{"query": "SELECT * FROM master WHERE securityType LIKE '\''ETF'\''", "scope": {"assembly": "marketdata-emea"}}' | jq
+  /api/v1/query/q:
     post:
       tags:
       - Query
@@ -498,26 +498,26 @@ paths:
       - lang: Python
         label: Python
         source: |
-          session.query_q(query="select o:first bid,h:max bid,l:min bid,c:last bid by trddate,sym from fxquote")
+          session.query_q(query="select o:first bid,h:max bid,l:min bid,c:last bid by dt:time.date,sym from quote")
       - lang: q
         label: q
         source: |
-          session.queryQ["select o:first bid,h:max bid,l:min bid,c:last bid by trddate,sym from fxquote"]
+          session.queryQ["select o:first bid,h:max bid,l:min bid,c:last bid by dt:time.date,sym from quote"]
       - lang: cURL
         label: cURL (single assembly)
         source: |
-          curl -s -X POST "http://localhost:8080/api/v0/query/q" \
+          curl -s -X POST "http://localhost:8080/api/v1/query/q" \
             -H "Accept: application/json" \
             -H "Content-Type: application/json" \
-            -d '{"query": "select o:first bid,h:max bid,l:min bid,c:last bid by trddate,sym from fxquote"}' | jq
+            -d '{"query": "select o:first bid,h:max bid,l:min bid,c:last bid by dt:time.date,sym from quote"}' | jq
       - lang: cURL
         label: cURL (multi-assembly)
         source: |
-          curl -s -X POST "http://localhost:8080/api/v0/query/q" \
+          curl -s -X POST "http://localhost:8080/api/v1/query/q" \
             -H "Accept: application/json" \
             -H "Content-Type: application/json" \
-            -d '{"query": "select o:first bid,h:max bid,l:min bid,c:last bid by trddate,sym from fxquote", "scope": {"assembly": "marketdata-emea"}}' | jq
-  /api/v0/imports/{jobId}:
+            -d '{"query": "select o:first bid,h:max bid,l:min bid,c:last bid by dt:time.date,sym from quote", "scope": {"assembly": "marketdata-emea"}}' | jq
+  /api/v1/imports/{jobId}:
     get:
       tags:
       - Imports
@@ -552,9 +552,9 @@ paths:
                 jobType: import
                 status: completed
                 affectedTables:
-                - forex
+                - trade
                 processedPartitions:
-                - '2026-02-03'
+                - '2026-03-02'
                 progress:
                   currentPartition: ''
                   partitionIndex: 1
@@ -634,13 +634,13 @@ paths:
       - lang: cURL
         label: cURL (single assembly)
         source: |
-          curl -X GET "http://localhost:8080/api/v0/imports/NAME" \
+          curl -X GET "http://localhost:8080/api/v1/imports/NAME" \
             -H "Accept: application/json" | jq
           # Note: Replace `NAME` above, with the "name" value returned from the import job.
       - lang: cURL
         label: cURL (multi-assembly)
         source: |
-          curl -X GET "http://localhost:8080/api/v0/imports/NAME?assembly=marketdata-emea" \
+          curl -X GET "http://localhost:8080/api/v1/imports/NAME?assembly=marketdata-emea" \
             -H "Accept: application/json" | jq
           # Note: Replace `NAME` above, with the "name" value returned from the import job.
     delete:
@@ -713,16 +713,16 @@ paths:
       - lang: cURL
         label: cURL (single assembly)
         source: |
-          curl -X DELETE "http://localhost:8080/api/v0/imports/NAME" \
+          curl -X DELETE "http://localhost:8080/api/v1/imports/NAME" \
             -H "Accept: application/json" | jq
           # Note: Replace `NAME` above, with the "name" value returned from the import job.
       - lang: cURL
         label: cURL (multi-assembly)
         source: |
-          curl -X DELETE "http://localhost:8080/api/v0/imports/NAME?assembly=marketdata-emea" \
+          curl -X DELETE "http://localhost:8080/api/v1/imports/NAME?assembly=marketdata-emea" \
             -H "Accept: application/json" | jq
           # Note: Replace `NAME` above, with the "name" value returned from the import job.
-  /api/v0/imports/files:
+  /api/v1/imports/files:
     post:
       tags:
       - Imports
@@ -734,7 +734,7 @@ paths:
           For CSV ingest, processing order is `types` (initial parse), then `postparse` (transform/derive), then `include` (final output column selection). 
           
 
-          Returns a pending job response; ingestion continues after the response. Final success/failure is available via GET /api/v0/imports/{jobId}.
+          Returns a pending job response; ingestion continues after the response. Final success/failure is available via GET /api/v1/imports/{jobId}.
       parameters:
       - name: assembly
         in: query
@@ -838,23 +838,23 @@ paths:
         label: Python (single assembly)
         source: |
           session.import_files(
-            table="fxquote",
-            path="fxquote.parquet"
+            table="quote",
+            path="quote.parquet"
           )
       - lang: Python
         label: Python (multi-assembly)
         source: |
           session.import_files(
-            table="fxquote",
-            path="fxquote.parquet",
+            table="quote",
+            path="quote.parquet",
             assembly="marketdata-emea"
           )
       - lang: Python
         label: Python (standard file ingest, single assembly)
         source: |
           session.import_files(
-            table="fxquote",
-            path="fxquote.csv.gz",
+            table="quote",
+            path="quote.csv.gz",
             format="csv",
             delimiter=",",
             decimal=".",
@@ -864,8 +864,8 @@ paths:
         label: Python (standard file ingest, multi-assembly)
         source: |
           session.import_files(
-            table="fxquote",
-            path="fxquote.csv.gz",
+            table="quote",
+            path="quote.csv.gz",
             assembly="marketdata-emea",
             format="csv",
             delimiter=",",
@@ -876,80 +876,80 @@ paths:
         label: Python (postparse + create table, single assembly)
         source: |
           session.import_files(
-            table="forex",
-            path="forex.csv",
+            table="trade",
+            path="trade.csv",
             format="csv",
-            types="SFFDV",
+            types="DSNFJBCS",
             createTable=True,
-            include=["sym", "bid", "ask", "time"],
+            include=["sym", "time", "price", "size", "stop", "cond", "ex"],
             postparse={"time": "data[`date] + data`time"}
           )
       - lang: Python
         label: Python (postparse + create table, multi-assembly)
         source: |
           session.import_files(
-            table="forex",
-            path="forex.csv",
+            table="trade",
+            path="trade.csv",
             assembly="marketdata-emea",
             format="csv",
-            types="SFFDV",
+            types="DSNFJBCS",
             createTable=True,
-            include=["sym", "bid", "ask", "time"],
+            include=["sym", "time", "price", "size", "stop", "cond", "ex"],
             postparse={"time": "data[`date] + data`time"}
           )
       - lang: q
         label: q (single assembly)
         source: |
-          session.importFiles["fxquote";"fxquote.parquet"]
+          session.importFiles["quote";"quote.parquet"]
       - lang: q
         label: q (multi-assembly)
         source: |
-          session.importFiles["fxquote";"fxquote.parquet";([assembly:"marketdata-emea"])]
+          session.importFiles["quote";"quote.parquet";([assembly:"marketdata-emea"])]
       - lang: q
         label: q (standard file ingest, single assembly)
         source: |
-          session.importFiles["fxquote";"fxquote.csv.gz";([format:"csv";delimiter:",";decimal:".";headerRowIndex:0])]
+          session.importFiles["quote";"quote.csv.gz";([format:"csv";delimiter:",";decimal:".";headerRowIndex:0])]
       - lang: q
         label: q (standard file ingest, multi-assembly)
         source: |
-          session.importFiles["fxquote";"fxquote.csv.gz";([assembly:"marketdata-emea";format:"csv";delimiter:",";decimal:".";headerRowIndex:0])]
+          session.importFiles["quote";"quote.csv.gz";([assembly:"marketdata-emea";format:"csv";delimiter:",";decimal:".";headerRowIndex:0])]
       - lang: q
         label: q (postparse + create table, single assembly)
         source: |
-          session.importFiles["forex";"forex.csv";([format:"csv";types:"SFFDV";createTable:1b;include:("sym";"bid";"ask";"time");postparse:([time:"data[`date] + data`time"])])]
+          session.importFiles["trade";"trade.csv";([format:"csv";types:"DSNFJBCS";createTable:1b;include:("sym";"time";"price";"size";"stop";"cond";"ex");postparse:([time:"data[`date] + data`time"])])]
       - lang: q
         label: q (postparse + create table, multi-assembly)
         source: |
-          session.importFiles["forex";"forex.csv";([assembly:"marketdata-emea";format:"csv";types:"SFFDV";createTable:1b;include:("sym";"bid";"ask";"time");postparse:([time:"data[`date] + data`time"])])]
+          session.importFiles["trade";"trade.csv";([assembly:"marketdata-emea";format:"csv";types:"DSNFJBCS";createTable:1b;include:("sym";"time";"price";"size";"stop";"cond";"ex");postparse:([time:"data[`date] + data`time"])])]
       - lang: cURL
         label: cURL (minimal request, single assembly)
         source: |
-          curl -s -X POST "http://localhost:8080/api/v0/imports/files" \
+          curl -s -X POST "http://localhost:8080/api/v1/imports/files" \
             -H "Accept: application/json" \
             -H "Content-Type: application/json" \
             -d '{
-              "table": "fxquote",
-              "path": "fxquote.parquet"
+              "table": "quote",
+              "path": "quote.parquet"
             }' | jq
       - lang: cURL
         label: cURL (minimal request, multi-assembly)
         source: |
-          curl -s -X POST "http://localhost:8080/api/v0/imports/files?assembly=marketdata-emea" \
+          curl -s -X POST "http://localhost:8080/api/v1/imports/files?assembly=marketdata-emea" \
             -H "Accept: application/json" \
             -H "Content-Type: application/json" \
             -d '{
-              "table": "fxquote",
-              "path": "fxquote.parquet"
+              "table": "quote",
+              "path": "quote.parquet"
             }' | jq
       - lang: cURL
         label: cURL (standard file ingest, single assembly)
         source: |
-          curl -s -X POST "http://localhost:8080/api/v0/imports/files" \
+          curl -s -X POST "http://localhost:8080/api/v1/imports/files" \
             -H "Accept: application/json" \
             -H "Content-Type: application/json" \
             -d '{
-              "table": "fxquote",
-              "path": "fxquote.csv.gz",
+              "table": "quote",
+              "path": "quote.csv.gz",
               "format": "csv",
               "delimiter": ",",
               "decimal": ".",
@@ -958,12 +958,12 @@ paths:
       - lang: cURL
         label: cURL (standard file ingest, multi-assembly)
         source: |
-          curl -s -X POST "http://localhost:8080/api/v0/imports/files?assembly=marketdata-emea" \
+          curl -s -X POST "http://localhost:8080/api/v1/imports/files?assembly=marketdata-emea" \
             -H "Accept: application/json" \
             -H "Content-Type: application/json" \
             -d '{
-              "table": "fxquote",
-              "path": "fxquote.csv.gz",
+              "table": "quote",
+              "path": "quote.csv.gz",
               "format": "csv",
               "delimiter": ",",
               "decimal": ".",
@@ -972,34 +972,34 @@ paths:
       - lang: cURL
         label: cURL (postparse + create table, single assembly)
         source: |
-          curl -s -X POST "http://localhost:8080/api/v0/imports/files" \
+          curl -s -X POST "http://localhost:8080/api/v1/imports/files" \
             -H "Accept: application/json" \
             -H "Content-Type: application/json" \
             -d '{
-              "table": "forex",
-              "path": "forex.csv",
+              "table": "trade",
+              "path": "trade.csv",
               "format": "csv",
-              "types": "SFFDV",
+              "types": "DSNFJBCS",
               "createTable": true,
-              "include": ["sym", "bid", "ask", "time"],
+              "include": ["sym", "time", "price", "size", "stop", "cond", "ex"],
               "postparse": {"time": "data[`date] + data`time"}
             }' | jq
       - lang: cURL
         label: cURL (postparse + create table, multi-assembly)
         source: |
-          curl -s -X POST "http://localhost:8080/api/v0/imports/files?assembly=marketdata-emea" \
+          curl -s -X POST "http://localhost:8080/api/v1/imports/files?assembly=marketdata-emea" \
             -H "Accept: application/json" \
             -H "Content-Type: application/json" \
             -d '{
-              "table": "forex",
-              "path": "forex.csv",
+              "table": "trade",
+              "path": "trade.csv",
               "format": "csv",
-              "types": "SFFDV",
+              "types": "DSNFJBCS",
               "createTable": true,
-              "include": ["sym", "bid", "ask", "time"],
+              "include": ["sym", "time", "price", "size", "stop", "cond", "ex"],
               "postparse": {"time": "data[`date] + data`time"}
             }' | jq
-  /api/v0/imports/kdb:
+  /api/v1/imports/kdb:
     post:
       tags:
       - Imports
@@ -1065,39 +1065,39 @@ paths:
       x-codeSamples:
       - lang: Python
         label: Python (single assembly)
-        source: session.import_database(path="fxquote-hdb")
+        source: session.import_database(path="quote-hdb")
       - lang: Python
         label: Python (multi-assembly)
-        source: session.import_database(path="fxquote-hdb", assembly="marketdata-emea")
+        source: session.import_database(path="quote-hdb", assembly="marketdata-emea")
       - lang: q
         label: q (single assembly)
         source: |
-          session.importKDB["fxquote-hdb"]
+          session.importKDB["quote-hdb"]
       - lang: q
         label: q (multi-assembly)
         source: |
-          session.importKDB["fxquote-hdb";([assembly:"marketdata-emea"])]
+          session.importKDB["quote-hdb";([assembly:"marketdata-emea"])]
       - lang: cURL
         label: cURL (single assembly)
         source: |
-          curl -X POST "http://localhost:8080/api/v0/imports/kdb" \
+          curl -X POST "http://localhost:8080/api/v1/imports/kdb" \
             -H "Accept: application/json" \
             -H "Content-Type: application/json" \
-            -d '{"path": "fxquote-hdb"}' | jq
+            -d '{"path": "quote-hdb"}' | jq
       - lang: cURL
         label: cURL (multi-assembly)
         source: |
-          curl -X POST "http://localhost:8080/api/v0/imports/kdb?assembly=marketdata-emea" \
+          curl -X POST "http://localhost:8080/api/v1/imports/kdb?assembly=marketdata-emea" \
             -H "Accept: application/json" \
             -H "Content-Type: application/json" \
-            -d '{"path": "fxquote-hdb"}' | jq
-  /api/v0/imports/data:
+            -d '{"path": "quote-hdb"}' | jq
+  /api/v1/imports/data:
     post:
       tags:
       - Imports
       operationId: importData
       summary: Import JSON
-      description: Insert data provided inline in the request body. Supports either a row-matrix (array of rows) or a list of JSON dictionaries (one object per row). Returns a pending job response; final success/failure is available via GET /api/v0/imports/{jobId}.
+      description: Insert data provided inline in the request body. Supports either a row-matrix (array of rows) or a list of JSON dictionaries (one object per row). Returns a pending job response; final success/failure is available via GET /api/v1/imports/{jobId}.
       parameters:
       - name: assembly
         in: query
@@ -1233,12 +1233,12 @@ paths:
         label: Python (rows payload, single assembly)
         source: |
           session.import_data(
-            table="fxquote",
+            table="quote",
             data=[
-              ["2026-01-21", "2026-01-21T10:00:00.000", "EURUSD", 901.2, 901.3],
-              ["2026-01-21", "2026-01-21T10:00:00.000", "EURUSD", 901.2, 901.3]
+              ["AAPL", "2026-01-21T10:00:00.000", 255.4, 255.5, 60, 45, "R", "Q"],
+              ["AAPL", "2026-01-21T10:00:01.000", 255.41, 255.52, 35, 80, "R", "Q"]
             ],
-            columnNames=["trddate", "ts", "sym", "bid", "ask"],
+            columnNames=["sym", "time", "bid", "ask", "bsize", "asize", "mode", "ex"],
             insert_as="rows"
           )
           # Note: for rows payload, columnNames are required.
@@ -1246,13 +1246,13 @@ paths:
         label: Python (rows payload, multi-assembly)
         source: |
           session.import_data(
-            table="fxquote",
+            table="quote",
             assembly="marketdata-emea",
             data=[
-              ["2026-01-21", "2026-01-21T10:00:00.000", "EURUSD", 901.2, 901.3],
-              ["2026-01-21", "2026-01-21T10:00:00.000", "EURUSD", 901.2, 901.3]
+              ["AAPL", "2026-01-21T10:00:00.000", 255.4, 255.5, 60, 45, "R", "Q"],
+              ["AAPL", "2026-01-21T10:00:01.000", 255.41, 255.52, 35, 80, "R", "Q"]
             ],
-            columnNames=["trddate", "ts", "sym", "bid", "ask"],
+            columnNames=["sym", "time", "bid", "ask", "bsize", "asize", "mode", "ex"],
             insert_as="rows"
           )
           # Note: for rows payload, columnNames are required.
@@ -1260,125 +1260,125 @@ paths:
         label: Python (objects payload, single assembly)
         source: | 
           session.import_data(
-            table="instruments",
+            table="master",
             data=[
-              {"instrumentid":77, "sym":"USDBRL", "category":"EM", "decimals":4, "pipdecimals": 4},
-              {"instrumentid":78, "sym":"USDKRW", "category":"EM", "decimals":2, "pipdecimals": 2},
+              {"sym": "TESTA", "description": "Test ETF A", "cusip": "TESTA0001", "securityType": "ETF", "testFlag": True, "ex": "Q", "roundLot": 100, "issueprice": 25.0},
+              {"sym": "TESTB", "description": "Test ETF B", "cusip": "TESTB0001", "securityType": "ETF", "testFlag": True, "ex": "P", "roundLot": 100, "issueprice": 50.0},
             ],
             createTable=True,
-            columnNames=["instrumentid", "sym", "category", "decimals", "pipdecimals"],
-            types="fssff",
+            columnNames=["sym", "description", "cusip", "securityType", "testFlag", "ex", "roundLot", "issueprice"],
+            types="sCssbchf",
             insert_as="objects"
           )
       - lang: Python
         label: Python (objects payload, multi-assembly)
         source: |
           session.import_data(
-            table="instruments",
+            table="master",
             assembly="marketdata-emea",
             data=[
-              {"instrumentid":77, "sym":"USDBRL", "category":"EM", "decimals":4, "pipdecimals": 4},
-              {"instrumentid":78, "sym":"USDKRW", "category":"EM", "decimals":2, "pipdecimals": 2},
+              {"sym": "TESTA", "description": "Test ETF A", "cusip": "TESTA0001", "securityType": "ETF", "testFlag": True, "ex": "Q", "roundLot": 100, "issueprice": 25.0},
+              {"sym": "TESTB", "description": "Test ETF B", "cusip": "TESTB0001", "securityType": "ETF", "testFlag": True, "ex": "P", "roundLot": 100, "issueprice": 50.0},
             ],
             createTable=True,
-            columnNames=["instrumentid", "sym", "category", "decimals", "pipdecimals"],
-            types="fssff",
+            columnNames=["sym", "description", "cusip", "securityType", "testFlag", "ex", "roundLot", "issueprice"],
+            types="sCssbchf",
             insert_as="objects"
           )
       - lang: q
         label: q (rows payload, single assembly)
         source: |
-          data:(("2026-01-21";"2026-01-21T10:00:00.000";"EURUSD";901.2;901.3);("2026-01-21";"2026-01-21T10:00:00.000";"EURUSD";901.2;901.3));
-          session.importData[`fxquote;data;([columnNames:`trddate`ts`sym`bid`ask])]
+          data:(("AAPL";"2026-01-21T10:00:00.000";255.4;255.5;60;45;"R";"Q");("AAPL";"2026-01-21T10:00:01.000";255.41;255.52;35;80;"R";"Q"));
+          session.importData[`quote;data;([columnNames:`sym`time`bid`ask`bsize`asize`mode`ex])]
           # Note: for rows payload, columnNames are required.
       - lang: q
         label: q (rows payload, multi-assembly)
         source: |
-          data:(("2026-01-21";"2026-01-21T10:00:00.000";"EURUSD";901.2;901.3);("2026-01-21";"2026-01-21T10:00:00.000";"EURUSD";901.2;901.3));
-          session.importData[`fxquote;data;([assembly:"marketdata-emea";columnNames:`trddate`ts`sym`bid`ask])]
+          data:(("AAPL";"2026-01-21T10:00:00.000";255.4;255.5;60;45;"R";"Q");("AAPL";"2026-01-21T10:00:01.000";255.41;255.52;35;80;"R";"Q"));
+          session.importData[`quote;data;([assembly:"marketdata-emea";columnNames:`sym`time`bid`ask`bsize`asize`mode`ex])]
           # Note: for rows payload, columnNames are required.
       - lang: q
         label: q (objects payload, single assembly)
         source: |
-          data:((`instrumentid`sym`category`decimals`pipdecimals)!(77;"USDBRL";"EM";4;4);(`instrumentid`sym`category`decimals`pipdecimals)!(78;"USDKRW";"EM";2;2));
-          session.importData[`instruments;data;([createTable:1b;columnNames:`instrumentid`sym`category`decimals`pipdecimals;types:"fssff"])]
+          data:((`sym`description`cusip`securityType`testFlag`ex`roundLot`issueprice)!("TESTA";"Test ETF A";"TESTA0001";"ETF";1b;"Q";100;25.0);(`sym`description`cusip`securityType`testFlag`ex`roundLot`issueprice)!("TESTB";"Test ETF B";"TESTB0001";"ETF";1b;"P";100;50.0));
+          session.importData[`master;data;([createTable:1b;columnNames:`sym`description`cusip`securityType`testFlag`ex`roundLot`issueprice;types:"sCssbchf"])]
       - lang: q
         label: q (objects payload, multi-assembly)
         source: |
-          data:((`instrumentid`sym`category`decimals`pipdecimals)!(77;"USDBRL";"EM";4;4);(`instrumentid`sym`category`decimals`pipdecimals)!(78;"USDKRW";"EM";2;2));
-          session.importData[`instruments;data;([assembly:"marketdata-emea";createTable:1b;columnNames:`instrumentid`sym`category`decimals`pipdecimals;types:"fssff"])]
+          data:((`sym`description`cusip`securityType`testFlag`ex`roundLot`issueprice)!("TESTA";"Test ETF A";"TESTA0001";"ETF";1b;"Q";100;25.0);(`sym`description`cusip`securityType`testFlag`ex`roundLot`issueprice)!("TESTB";"Test ETF B";"TESTB0001";"ETF";1b;"P";100;50.0));
+          session.importData[`master;data;([assembly:"marketdata-emea";createTable:1b;columnNames:`sym`description`cusip`securityType`testFlag`ex`roundLot`issueprice;types:"sCssbchf"])]
       - lang: cURL
         label: cURL (rows payload, single assembly)
         source: |
-          curl -s -X POST "http://localhost:8080/api/v0/imports/data" \
+          curl -s -X POST "http://localhost:8080/api/v1/imports/data" \
             -H "Accept: application/json" \
             -H "Content-Type: application/json" \
             -d '{
-              "table": "fxquote",
+              "table": "quote",
               "data": [
-                ["2026-01-21", "2026-01-21T10:00:00.000", "EURUSD", 901.2, 901.3],
-                ["2026-01-21", "2026-01-21T10:00:00.000", "EURUSD", 901.2, 901.3]
+                ["AAPL", "2026-01-21T10:00:00.000", 255.4, 255.5, 60, 45, "R", "Q"],
+                ["AAPL", "2026-01-21T10:00:01.000", 255.41, 255.52, 35, 80, "R", "Q"]
               ],
-              "columnNames": ["trddate", "ts", "sym", "bid", "ask"],
+              "columnNames": ["sym", "time", "bid", "ask", "bsize", "asize", "mode", "ex"],
               "insert_as": "rows"
             }' | jq
           # Note: for rows payload, columnNames are required.
       - lang: cURL
         label: cURL (rows payload, multi-assembly)
         source: |
-          curl -s -X POST "http://localhost:8080/api/v0/imports/data?assembly=marketdata-emea" \
+          curl -s -X POST "http://localhost:8080/api/v1/imports/data?assembly=marketdata-emea" \
             -H "Accept: application/json" \
             -H "Content-Type: application/json" \
             -d '{
-              "table": "fxquote",
+              "table": "quote",
               "data": [
-                ["2026-01-21", "2026-01-21T10:00:00.000", "EURUSD", 901.2, 901.3],
-                ["2026-01-21", "2026-01-21T10:00:00.000", "EURUSD", 901.2, 901.3]
+                ["AAPL", "2026-01-21T10:00:00.000", 255.4, 255.5, 60, 45, "R", "Q"],
+                ["AAPL", "2026-01-21T10:00:01.000", 255.41, 255.52, 35, 80, "R", "Q"]
               ],
-              "columnNames": ["trddate", "ts", "sym", "bid", "ask"],
+              "columnNames": ["sym", "time", "bid", "ask", "bsize", "asize", "mode", "ex"],
               "insert_as": "rows"
             }' | jq
           # Note: for rows payload, columnNames are required.
       - lang: cURL
         label: cURL (objects payload, single assembly)
         source: |
-          curl -s -X POST "http://localhost:8080/api/v0/imports/data" \
+          curl -s -X POST "http://localhost:8080/api/v1/imports/data" \
             -H "Accept: application/json" \
             -H "Content-Type: application/json" \
             -d '{
-              "table": "instruments",
+              "table": "master",
               "data": [
-                {"instrumentid": 77, "sym": "USDBRL", "category": "EM", "decimals": 4, "pipdecimals": 4},
-                {"instrumentid": 78, "sym": "USDKRW", "category": "EM", "decimals": 2, "pipdecimals": 2}
+                {"sym": "TESTA", "description": "Test ETF A", "cusip": "TESTA0001", "securityType": "ETF", "testFlag": true, "ex": "Q", "roundLot": 100, "issueprice": 25.0},
+                {"sym": "TESTB", "description": "Test ETF B", "cusip": "TESTB0001", "securityType": "ETF", "testFlag": true, "ex": "P", "roundLot": 100, "issueprice": 50.0}
               ],
               "createTable": true,
-              "columnNames": ["instrumentid", "sym", "category", "decimals", "pipdecimals"],
-              "types": "fssff"
+              "columnNames": ["sym", "description", "cusip", "securityType", "testFlag", "ex", "roundLot", "issueprice"],
+              "types": "sCssbchf"
             }' | jq
       - lang: cURL
         label: cURL (objects payload, multi-assembly)
         source: |
-          curl -s -X POST "http://localhost:8080/api/v0/imports/data?assembly=marketdata-emea" \
+          curl -s -X POST "http://localhost:8080/api/v1/imports/data?assembly=marketdata-emea" \
             -H "Accept: application/json" \
             -H "Content-Type: application/json" \
             -d '{
-              "table": "instruments",
+              "table": "master",
               "data": [
-                {"instrumentid": 77, "sym": "USDBRL", "category": "EM", "decimals": 4, "pipdecimals": 4},
-                {"instrumentid": 78, "sym": "USDKRW", "category": "EM", "decimals": 2, "pipdecimals": 2}
+                {"sym": "TESTA", "description": "Test ETF A", "cusip": "TESTA0001", "securityType": "ETF", "testFlag": true, "ex": "Q", "roundLot": 100, "issueprice": 25.0},
+                {"sym": "TESTB", "description": "Test ETF B", "cusip": "TESTB0001", "securityType": "ETF", "testFlag": true, "ex": "P", "roundLot": 100, "issueprice": 50.0}
               ],
               "createTable": true,
-              "columnNames": ["instrumentid", "sym", "category", "decimals", "pipdecimals"],
-              "types": "fssff"
+              "columnNames": ["sym", "description", "cusip", "securityType", "testFlag", "ex", "roundLot", "issueprice"],
+              "types": "sCssbchf"
             }' | jq
-  /api/v0/deletes:
+  /api/v1/deletes:
     post:
       tags:
       - Deletes
       operationId: deleteStart
       summary: Delete rows from a table
       description: |
-        Submits a batch delete job for a table, removing the rows that match an optional time window and a filter. The job is asynchronous: the `202` carries a pending job response, deletion continues after it, and the final outcome is read from `GET /api/v0/deletes/{jobId}`.
+        Submits a batch delete job for a table, removing the rows that match an optional time window and a filter. The job is asynchronous: the `202` carries a pending job response, deletion continues after it, and the final outcome is read from `GET /api/v1/deletes/{jobId}`.
 
         Rows are removed from the on-disk partitions and from the in-memory tiers, so a window reaching into the interval currently being ingested is accepted. The delete is bounded by the position in the stream at which it executes: rows arriving after that point are kept, even where they fall inside the requested window. In-memory rows go as each database process applies the delete, shortly after the job is accepted, so a query issued immediately afterwards may still return them.
 
@@ -1524,7 +1524,7 @@ paths:
       - lang: cURL
         label: cURL (single assembly)
         source: |
-          curl -s -X POST "http://localhost:8080/api/v0/deletes" \
+          curl -s -X POST "http://localhost:8080/api/v1/deletes" \
             -H "Accept: application/json" \
             -H "Content-Type: application/json" \
             -d '{
@@ -1536,7 +1536,7 @@ paths:
       - lang: cURL
         label: cURL (multi-assembly)
         source: |
-          curl -s -X POST "http://localhost:8080/api/v0/deletes?assembly=marketdata-emea" \
+          curl -s -X POST "http://localhost:8080/api/v1/deletes?assembly=marketdata-emea" \
             -H "Accept: application/json" \
             -H "Content-Type: application/json" \
             -d '{
@@ -1546,7 +1546,7 @@ paths:
               "filter": [["=", "sym", "AAPL"]]
             }' | jq
 
-  /api/v0/deletes/{jobId}:
+  /api/v1/deletes/{jobId}:
     get:
       tags:
       - Deletes
@@ -1641,13 +1641,13 @@ paths:
       - lang: cURL
         label: cURL (single assembly)
         source: |
-          curl -X GET "http://localhost:8080/api/v0/deletes/NAME" \
+          curl -X GET "http://localhost:8080/api/v1/deletes/NAME" \
             -H "Accept: application/json" | jq
           # Note: Replace `NAME` above, with the "jobId" value returned from the delete job.
       - lang: cURL
         label: cURL (multi-assembly)
         source: |
-          curl -X GET "http://localhost:8080/api/v0/deletes/NAME?assembly=marketdata-emea" \
+          curl -X GET "http://localhost:8080/api/v1/deletes/NAME?assembly=marketdata-emea" \
             -H "Accept: application/json" | jq
           # Note: Replace `NAME` above, with the "jobId" value returned from the delete job.
     delete:
@@ -1657,7 +1657,7 @@ paths:
       summary: Cancel a batch delete job
       description: >-
         Clears a batch delete job's tracked status, so that the job no longer appears in
-        `GET /api/v0/deletes/{jobId}`. This does not abort or roll back an in-flight delete:
+        `GET /api/v1/deletes/{jobId}`. This does not abort or roll back an in-flight delete:
         once submitted, a delete always runs to completion.
       parameters:
       - name: jobId
@@ -1716,17 +1716,17 @@ paths:
       - lang: cURL
         label: cURL (single assembly)
         source: |
-          curl -X DELETE "http://localhost:8080/api/v0/deletes/NAME" \
+          curl -X DELETE "http://localhost:8080/api/v1/deletes/NAME" \
             -H "Accept: application/json" | jq
           # Note: Replace `NAME` above, with the "jobId" value returned from the delete job.
       - lang: cURL
         label: cURL (multi-assembly)
         source: |
-          curl -X DELETE "http://localhost:8080/api/v0/deletes/NAME?assembly=marketdata-emea" \
+          curl -X DELETE "http://localhost:8080/api/v1/deletes/NAME?assembly=marketdata-emea" \
             -H "Accept: application/json" | jq
           # Note: Replace `NAME` above, with the "jobId" value returned from the delete job.
 
-  /api/v0/config/assembly:
+  /api/v1/config/assembly:
     get:
       operationId: exportAssembly
       summary: Export assembly YAML
@@ -1782,11 +1782,11 @@ paths:
                     baseURI: file:///shared/data/db/hdb
                     partition: date
                 tables:
-                  fxquote:
-                    description: FX quote data
+                  quote:
+                    description: Quote data
                     type: partitioned
                     blockSize: 10000
-                    prtnCol: ts
+                    prtnCol: time
                     sortColsMem:
                     - sym
                     sortColsOrd:
@@ -1794,24 +1794,33 @@ paths:
                     sortColsDisk:
                     - sym
                     columns:
-                    - name: trddate
-                      description: Trade date
-                      type: date
-                    - name: ts
-                      description: Quote timestamp
-                      type: timestamp
                     - name: sym
                       description: Symbol name
                       type: symbol
                       attrMem: grouped
                       attrOrd: parted
                       attrDisk: parted
+                    - name: time
+                      description: Quote timestamp
+                      type: timestamp
                     - name: bid
                       description: Bid price
                       type: float
                     - name: ask
                       description: Ask price
                       type: float
+                    - name: bsize
+                      description: Bid size
+                      type: long
+                    - name: asize
+                      description: Ask size
+                      type: long
+                    - name: mode
+                      description: Quote condition
+                      type: char
+                    - name: ex
+                      description: Exchange
+                      type: symbol
                 elements:
                   sm:
                     source: stream
@@ -1894,20 +1903,305 @@ paths:
       - lang: cURL
         label: cURL (show YAML)
         source: |
-          curl -X GET "http://localhost:8080/api/v0/config/assembly" \
+          curl -X GET "http://localhost:8080/api/v1/config/assembly" \
             -H "Accept: application/yaml"
       - lang: cURL
         label: cURL (save as assembly.yaml)
         source: |
-          curl -X GET "http://localhost:8080/api/v0/config/assembly" \
+          curl -X GET "http://localhost:8080/api/v1/config/assembly" \
             -H "Accept: application/yaml" \
             -o assembly.yaml
       - lang: cURL
         label: cURL (multi-assembly)
         source: |
-          curl -X GET "http://localhost:8080/api/v0/config/assembly?assembly=marketdata-emea" \
+          curl -X GET "http://localhost:8080/api/v1/config/assembly?assembly=marketdata-emea" \
             -H "Accept: application/yaml"
-  /api/v0/tables:
+  /api/v1/meta:
+    post:
+      operationId: meta
+      summary: Get service metadata
+      description: |
+        Returns the DB Service metadata. Use it to discover what the service can do before calling it, for example which custom APIs (UDFs) are loaded and which parameters they take.
+
+        The payload is a set of named tables:
+
+        - `api`: every callable API. Custom APIs (UDFs) have `custom` set to `true`, and `metadata` holds their description, parameters, and return type.
+        - `agg`: the aggregation functions that combine results from each data tier.
+        - `assembly`: each assembly, whether it is ready, and the tables it holds.
+        - `schema`: each table's type, partition and key columns, and column definitions.
+        - `dap`: the time range each data tier (`rdb`, `idb`, `hdb`) currently covers.
+        - `rc`: the resource coordinator and the number of APIs, aggregation functions, assemblies, and schemas it has registered.
+
+        The request body is optional. Send no body, or `{}`, to return the metadata for every assembly, or route the request with `scope` or `labels`. A `scope` that names an assembly the service does not have is not an error: the response is `200`, with empty `api`, `dap`, `assembly`, and `schema` tables.
+      tags:
+      - Configuration
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MetaRequest'
+            example:
+              scope:
+                assembly: marketdata-emea
+      responses:
+        '200':
+          description: Success. Service metadata is returned.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MetaResponse'
+              example:
+                header:
+                  corr: bf8ad5c5-7c34-4ebc-97c3-7353c4708b7e
+                  logCorr: bf8ad5c5-7c34-4ebc-97c3-7353c4708b7e
+                  gwNode: 6bc485d025f8
+                  version: 1
+                  rcvTS: '2026-12-15T09:58:38.912000000'
+                  http: json
+                  api: meta
+                  rcNode: f9c353ca7962
+                  aggNode: 9772ff894f76
+                  rc: 0
+                  ac: 0
+                  ai: ""
+                payload:
+                  rc:
+                  - api: 3
+                    agg: 1
+                    assembly: 1
+                    schema: 1
+                    rc: f9c353ca7962
+                    labels:
+                    - db: db
+                    started: '2026-12-11T15:02:00.592652966'
+                  dap:
+                  - assembly: db
+                    instance: rdb
+                    startTS: '2026-12-15T09:00:00.001144756'
+                    endTS: '2292-04-10T23:47:16.854775807'
+                  - assembly: db
+                    instance: idb
+                    startTS: '2026-12-15T00:00:00.001359164'
+                    endTS: '2026-12-15T09:00:00.001144756'
+                  - assembly: db
+                    instance: hdb
+                    startTS: '1707-09-22T00:12:43.145224193'
+                    endTS: '2026-12-15T00:00:00.001359164'
+                  api:
+                  - api: .capmkts.spreadStats
+                    db:
+                    - db
+                    aggFn: .capmkts.spreadStatsAgg
+                    custom: true
+                    full: true
+                    metadata:
+                      package: ""
+                      description: Average bid/ask/spread and quote count by sym over a time range.
+                      params:
+                      - name: table
+                        type: -11
+                        isReq: true
+                        description: Table name.
+                      - name: startTS
+                        type: -12
+                        isReq: true
+                        description: Start time (inclusive).
+                      - name: endTS
+                        type: -12
+                        isReq: true
+                        description: End time (exclusive).
+                      return:
+                        type: 98
+                        description: Spread stats by sym.
+                      misc:
+                        safe: true
+                      aggReturn:
+                        type: 98
+                        description: Spread stats by sym.
+                    procs: []
+                  - api: .query.sql
+                    db:
+                    - db
+                    aggFn: .sgagg.sql2
+                    custom: false
+                    full: true
+                    metadata:
+                      package: ""
+                      description: 'SQL 2: The Sequel. Run a SQL query, but better'
+                      params: []
+                      return:
+                        type: 98
+                        description: The aggregation of the partial results
+                      misc: {}
+                      aggReturn:
+                        type: 98
+                        description: The aggregation of the partial results
+                    procs: []
+                  agg:
+                  - aggFn: .capmkts.spreadStatsAgg
+                    custom: true
+                    full: true
+                    metadata:
+                      package: ""
+                      description: Average bid/ask/spread and quote count by sym over a time range.
+                      params:
+                      - name: table
+                        type: -11
+                        isReq: true
+                        description: Table name.
+                      return:
+                        type: 98
+                        description: Spread stats by sym.
+                      misc:
+                        safe: true
+                    procs: []
+                  assembly:
+                  - assembly: db
+                    db: db
+                    ready: true
+                    tbls:
+                    - master
+                    - quote
+                    - trade
+                  schema:
+                  - table: quote
+                    assembly:
+                    - db
+                    typ: partitioned
+                    pkCols: []
+                    prtnCol: time
+                    sortColsMem: []
+                    sortColsIDisk: []
+                    sortColsDisk: []
+                    isSplayed: false
+                    isPartitioned: true
+                    isSharded: false
+                    description: ""
+                    columns:
+                    - column: time
+                      typ: -12
+                      description: ""
+                      oldName: ""
+                      attrMem: ""
+                      attrIDisk: ""
+                      attrDisk: ""
+                      isSerialized: false
+                      foreign: ""
+                      anymap: false
+                      backfill: ""
+                      encrypt: false
+                      vectorIndex: null
+                    - column: sym
+                      typ: -11
+                      description: ""
+                      oldName: ""
+                      attrMem: ""
+                      attrIDisk: ""
+                      attrDisk: ""
+                      isSerialized: false
+                      foreign: master.sym
+                      anymap: false
+                      backfill: ""
+                      encrypt: false
+                      vectorIndex: null
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+                description: q IPC-serialized `(header; payload)` list, where the payload is a dictionary of tables.
+        '400':
+          description: Bad request (unrecognized routing labels, invalid JSON, or unsupported `Accept` header).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MetaResponse'
+              example:
+                header:
+                  corr: a573025b-9c38-4003-a9df-6ad8e44d2d2f
+                  logCorr: a573025b-9c38-4003-a9df-6ad8e44d2d2f
+                  gwNode: 6bc485d025f8
+                  version: 1
+                  rcvTS: '2026-12-15T09:58:12.319000000'
+                  http: json
+                  api: meta
+                  rcNode: f9c353ca7962
+                  rc: 56
+                  ac: 27
+                  ai: 'Unrecognized label keys: `region'
+                payload: []
+            text/plain:
+              schema:
+                type: string
+              examples:
+                invalidJson:
+                  summary: Invalid JSON request body
+                  value: 'java.io.EOFException: End of input at line 1 column 5 path $.bad'
+                unsupportedAccept:
+                  summary: Unsupported Accept header
+                  value: 'Supported return types for Accept: are application/json and application/octet-stream'
+        '503': *id503
+      x-codeSamples:
+      - lang: Python
+        label: Python
+        source: |
+          session.get_meta()
+      - lang: Python
+        label: Python (custom APIs)
+        source: |
+          meta = session.get_meta(return_as="pandas")
+          api = meta["api"]
+          api.loc[api["custom"], ["api", "aggFn"]]
+      - lang: Python
+        label: Python (multi-assembly)
+        source: |
+          session.get_meta(assembly="marketdata-emea")
+      - lang: Python
+        label: Python (labels)
+        source: |
+          session.get_meta(labels={"region": "emea"})
+      - lang: q
+        label: q
+        source: |
+          session.getMeta[]
+      - lang: q
+        label: q (custom APIs)
+        source: |
+          m:session.getMeta[]
+          select api, aggFn from m[`api] where custom
+      - lang: q
+        label: q (multi-assembly)
+        source: |
+          session.getMeta[([scope:([assembly:"marketdata-emea"])])]
+      - lang: cURL
+        label: cURL
+        source: |
+          curl -s -X POST "http://localhost:8080/api/v1/meta" \
+            -H "Accept: application/json" \
+            -H "Content-Type: application/json" \
+            -d '{}' | jq
+      - lang: cURL
+        label: cURL (custom APIs)
+        source: |
+          curl -s -X POST "http://localhost:8080/api/v1/meta" \
+            -H "Accept: application/json" \
+            -H "Content-Type: application/json" \
+            -d '{}' | jq '[.payload.api[] | select(.custom) | {api, aggFn}]'
+      - lang: cURL
+        label: cURL (multi-assembly)
+        source: |
+          curl -s -X POST "http://localhost:8080/api/v1/meta" \
+            -H "Accept: application/json" \
+            -H "Content-Type: application/json" \
+            -d '{"scope": {"assembly": "marketdata-emea"}}' | jq
+      - lang: cURL
+        label: cURL (labels)
+        source: |
+          curl -s -X POST "http://localhost:8080/api/v1/meta" \
+            -H "Accept: application/json" \
+            -H "Content-Type: application/json" \
+            -d '{"labels": {"region": "emea"}}' | jq
+  /api/v1/tables:
     get:
       operationId: listTables
       summary: List table names
@@ -1933,8 +2227,8 @@ paths:
                 items:
                   type: string
               example:
-                - forex
-                - sensor
+                - master
+                - quote
         '400': *idAssemblyError
         '503': *id503
       x-codeSamples:
@@ -1955,14 +2249,14 @@ paths:
       - lang: cURL
         label: cURL (single assembly)
         source: |
-          curl -s -X GET "http://localhost:8080/api/v0/tables" \
+          curl -s -X GET "http://localhost:8080/api/v1/tables" \
             -H "Accept: application/json" | jq
       - lang: cURL
         label: cURL (multi-assembly)
         source: |
-          curl -s -X GET "http://localhost:8080/api/v0/tables?assembly=marketdata-emea" \
+          curl -s -X GET "http://localhost:8080/api/v1/tables?assembly=marketdata-emea" \
             -H "Accept: application/json" | jq
-  /api/v0/tables/{table}:
+  /api/v1/tables/{table}:
     post:
       operationId: configTableCreate
       summary: Create table
@@ -2027,10 +2321,10 @@ paths:
               example:
                 jobId: d9726870-1c5c-0d13-4b90-be5fbcb2ad2f
                 status: completed
-                statusUri: /api/v0/jobs/d9726870-1c5c-0d13-4b90-be5fbcb2ad2f
+                statusUri: /api/v1/jobs/d9726870-1c5c-0d13-4b90-be5fbcb2ad2f
                 startedAt: '2026-03-30T13:37:44.365774085'
                 finishedAt: null
-                table: fxquote
+                table: quote
                 warnings: []
 
         '400':
@@ -2066,119 +2360,137 @@ paths:
         label: Python (splayed table)
         source: |
           session.create_table(
-              table="fxquote",
+              table="quote",
               type="splayed",
               columns=[
-                  {"name": "trddate", "type": "date"},
-                  {"name": "ts", "type": "timestamp"},
                   {"name": "sym", "type": "symbol"},
+                  {"name": "time", "type": "timestamp"},
                   {"name": "bid", "type": "float"},
                   {"name": "ask", "type": "float"},
+                  {"name": "bsize", "type": "long"},
+                  {"name": "asize", "type": "long"},
+                  {"name": "mode", "type": "char"},
+                  {"name": "ex", "type": "symbol"},
               ]
           )
       - lang: Python
         label: Python (partitioned minimal)
         source: |
           session.create_table(
-              table="fxquote",
+              table="quote",
               type="partitioned",
-              prtnCol="ts",
+              prtnCol="time",
               columns=[
-                  {"name": "trddate", "type": "date"},
-                  {"name": "ts", "type": "timestamp"},
                   {"name": "sym", "type": "symbol"},
+                  {"name": "time", "type": "timestamp"},
                   {"name": "bid", "type": "float"},
                   {"name": "ask", "type": "float"},
+                  {"name": "bsize", "type": "long"},
+                  {"name": "asize", "type": "long"},
+                  {"name": "mode", "type": "char"},
+                  {"name": "ex", "type": "symbol"},
               ]
           )
       - lang: Python
         label: Python (partitioned full)
         source: |
           session.create_table(
-              table="fxquote",
-              description="FX quote data",
+              table="quote",
+              description="Quote data",
               type="partitioned",
               blockSize=10000,
-              prtnCol="ts",
+              prtnCol="time",
               sortColsMem=["sym"],
               sortColsDisk=["sym"],
               sortColsOrd=["sym"],
               columns=[
-                  {"name": "trddate", "type": "date"},
-                  {"name": "ts", "type": "timestamp"},
                   {"name": "sym", "type": "symbol", "attrMem": "grouped", "attrDisk": "parted", "attrOrd": "parted"},
+                  {"name": "time", "type": "timestamp"},
                   {"name": "bid", "type": "float"},
                   {"name": "ask", "type": "float"},
+                  {"name": "bsize", "type": "long"},
+                  {"name": "asize", "type": "long"},
+                  {"name": "mode", "type": "char"},
+                  {"name": "ex", "type": "symbol"},
               ]
           )
       - lang: q
         label: q (splayed table)
         source: |
-          fxquoteCols:(([name:`trddate; colType:`date]);([name:`ts; colType:`timestamp]);([name:`sym; colType:`symbol]);([name:`bid; colType:`float]);([name:`ask; colType:`float]));
-          session.createTable[`fxquote;([tableType:`splayed;columns:fxquoteCols])]
+          quoteCols:(([name:`sym; colType:`symbol]);([name:`time; colType:`timestamp]);([name:`bid; colType:`float]);([name:`ask; colType:`float]);([name:`bsize; colType:`long]);([name:`asize; colType:`long]);([name:`mode; colType:`char]);([name:`ex; colType:`symbol]));
+          session.createTable[`quote;([tableType:`splayed;columns:quoteCols])]
       - lang: q
         label: q (partitioned minimal)
         source: |
-          fxquoteCols:(([name:`trddate; colType:`date]);([name:`ts; colType:`timestamp]);([name:`sym; colType:`symbol]);([name:`bid; colType:`float]);([name:`ask; colType:`float]));
-          session.createTable[`fxquote;([tableType:`partitioned;prtnCol:`ts;columns:fxquoteCols])]
+          quoteCols:(([name:`sym; colType:`symbol]);([name:`time; colType:`timestamp]);([name:`bid; colType:`float]);([name:`ask; colType:`float]);([name:`bsize; colType:`long]);([name:`asize; colType:`long]);([name:`mode; colType:`char]);([name:`ex; colType:`symbol]));
+          session.createTable[`quote;([tableType:`partitioned;prtnCol:`time;columns:quoteCols])]
       - lang: q
         label: q (partitioned full)
         source: |
-          fxquoteCols:(([name:`trddate; colType:`date]);([name:`ts; colType:`timestamp]);([name:`sym; colType:`symbol; attrMem:`grouped; attrDisk:`parted; attrOrd:`parted]);([name:`bid; colType:`float]);([name:`ask; colType:`float]));
-          session.createTable[`fxquote; ([description:"FX quote data"; tableType:`partitioned; blockSize:10000; prtnCol:`ts; sortColsMem:enlist`sym; sortColsDisk:enlist`sym; sortColsOrd:enlist`sym; columns:fxquoteCols])]
+          quoteCols:(([name:`sym; colType:`symbol; attrMem:`grouped; attrDisk:`parted; attrOrd:`parted]);([name:`time; colType:`timestamp]);([name:`bid; colType:`float]);([name:`ask; colType:`float]);([name:`bsize; colType:`long]);([name:`asize; colType:`long]);([name:`mode; colType:`char]);([name:`ex; colType:`symbol]));
+          session.createTable[`quote; ([description:"Quote data"; tableType:`partitioned; blockSize:10000; prtnCol:`time; sortColsMem:enlist`sym; sortColsDisk:enlist`sym; sortColsOrd:enlist`sym; columns:quoteCols])]
       - lang: cURL
         label: cURL (splayed table)
         source: |
-          curl -s -X POST "http://localhost:8080/api/v0/tables/fxquote" \
+          curl -s -X POST "http://localhost:8080/api/v1/tables/quote" \
             -H "Accept: application/json" \
             -H "Content-Type: application/json" \
             -d '{
               "type": "splayed",
               "columns": [
-                {"name": "trddate", "type": "date"},
-                {"name": "ts", "type": "timestamp"},
                 {"name": "sym", "type": "symbol"},
+                {"name": "time", "type": "timestamp"},
                 {"name": "bid", "type": "float"},
-                {"name": "ask", "type": "float"}
+                {"name": "ask", "type": "float"},
+                {"name": "bsize", "type": "long"},
+                {"name": "asize", "type": "long"},
+                {"name": "mode", "type": "char"},
+                {"name": "ex", "type": "symbol"}
               ]
             }' | jq
       - lang: cURL
         label: cURL (partitioned minimal)
         source: |
-          curl -s -X POST "http://localhost:8080/api/v0/tables/fxquote" \
+          curl -s -X POST "http://localhost:8080/api/v1/tables/quote" \
             -H "Accept: application/json" \
             -H "Content-Type: application/json" \
             -d '{
               "type": "partitioned",
-              "prtnCol": "ts",
+              "prtnCol": "time",
               "columns": [
-                {"name": "trddate", "type": "date"},
-                {"name": "ts", "type": "timestamp"},
                 {"name": "sym", "type": "symbol"},
+                {"name": "time", "type": "timestamp"},
                 {"name": "bid", "type": "float"},
-                {"name": "ask", "type": "float"}
+                {"name": "ask", "type": "float"},
+                {"name": "bsize", "type": "long"},
+                {"name": "asize", "type": "long"},
+                {"name": "mode", "type": "char"},
+                {"name": "ex", "type": "symbol"}
               ]
             }' | jq
       - lang: cURL
         label: cURL (partitioned full)
         source: |
-          curl -s -X POST "http://localhost:8080/api/v0/tables/fxquote" \
+          curl -s -X POST "http://localhost:8080/api/v1/tables/quote" \
             -H "Accept: application/json" \
             -H "Content-Type: application/json" \
             -d '{
-              "description": "FX quote data",
+              "description": "Quote data",
               "type": "partitioned",
               "blockSize": 10000,
-              "prtnCol": "ts",
+              "prtnCol": "time",
               "sortColsMem": ["sym"],
               "sortColsDisk": ["sym"],
               "sortColsOrd": ["sym"],
               "columns": [
-                {"name": "trddate", "type": "date"},
-                {"name": "ts", "type": "timestamp"},
                 {"name": "sym", "type": "symbol", "attrMem": "grouped", "attrDisk": "parted", "attrOrd": "parted"},
+                {"name": "time", "type": "timestamp"},
                 {"name": "bid", "type": "float"},
-                {"name": "ask", "type": "float"}
+                {"name": "ask", "type": "float"},
+                {"name": "bsize", "type": "long"},
+                {"name": "asize", "type": "long"},
+                {"name": "mode", "type": "char"},
+                {"name": "ex", "type": "symbol"}
               ]
             }' | jq
 
@@ -2247,33 +2559,33 @@ paths:
               schema:
                 $ref: '#/components/schemas/SimpleErrorResponse'
               example:
-                error: 'Unknown table: forexx'
+                error: 'Unknown table: quotee'
         '400': *idAssemblyError
         '503': *id503
       x-codeSamples:
       - lang: Python
         label: Python (single assembly)
-        source: session.describe_table(table="fxquote")
+        source: session.describe_table(table="quote")
       - lang: Python
         label: Python (multi-assembly)
-        source: session.describe_table(table="fxquote", assembly="marketdata-emea")
+        source: session.describe_table(table="quote", assembly="marketdata-emea")
       - lang: q
         label: q (single assembly)
         source: |
-          session.describeTable["fxquote"]
+          session.describeTable["quote"]
       - lang: q
         label: q (multi-assembly)
         source: |
-          session.describeTable["fxquote";([assembly:"marketdata-emea"])]
+          session.describeTable["quote";([assembly:"marketdata-emea"])]
       - lang: cURL
         label: cURL (single assembly)
         source: |
-          curl -s -X GET "http://localhost:8080/api/v0/tables/fxquote" \
+          curl -s -X GET "http://localhost:8080/api/v1/tables/quote" \
             -H "Accept: application/json" | jq
       - lang: cURL
         label: cURL (multi-assembly)
         source: |
-          curl -s -X GET "http://localhost:8080/api/v0/tables/fxquote?assembly=marketdata-emea" \
+          curl -s -X GET "http://localhost:8080/api/v1/tables/quote?assembly=marketdata-emea" \
             -H "Accept: application/json" | jq
     delete:
       operationId: configTableDelete
@@ -2301,10 +2613,10 @@ paths:
               example:
                 jobId: c4ceac2c-664a-ce9c-aa5c-b1498f850d22
                 status: completed
-                statusUri: /api/v0/jobs/c4ceac2c-664a-ce9c-aa5c-b1498f850d22
+                statusUri: /api/v1/jobs/c4ceac2c-664a-ce9c-aa5c-b1498f850d22
                 startedAt: '2026-03-31T05:36:22.900404270'
                 finishedAt: null
-                table: instruments
+                table: master
                 warnings: []
         '400':
           description: >-
@@ -2318,7 +2630,7 @@ paths:
                 foreignKey:
                   summary: Table is the target of a foreign key. Drop the referencing table first.
                   value:
-                    error: 'table is referenced by foreign keys: fxquote.sym'
+                    error: 'table is referenced by foreign keys: quote.sym'
                 assemblyRequired:
                   summary: Assembly not specified
                   value:
@@ -2332,27 +2644,27 @@ paths:
       x-codeSamples:
       - lang: Python
         label: Python (single assembly)
-        source: session.drop_table(table="instruments")
+        source: session.drop_table(table="master")
       - lang: Python
         label: Python (multi-assembly)
-        source: session.drop_table(table="instruments", assembly="marketdata-emea")
+        source: session.drop_table(table="master", assembly="marketdata-emea")
       - lang: q
         label: q (single assembly)
         source: |
-          session.dropTable["instruments"]
+          session.dropTable["master"]
       - lang: q
         label: q (multi-assembly)
         source: |
-          session.dropTable["instruments";([assembly:"marketdata-emea"])]
+          session.dropTable["master";([assembly:"marketdata-emea"])]
       - lang: cURL
         label: cURL (single assembly)
         source: |
-          curl -s -X DELETE "http://localhost:8080/api/v0/tables/instruments" \
+          curl -s -X DELETE "http://localhost:8080/api/v1/tables/master" \
             -H "Accept: application/json" | jq
       - lang: cURL
         label: cURL (multi-assembly)
         source: |
-          curl -s -X DELETE "http://localhost:8080/api/v0/tables/instruments?assembly=marketdata-emea" \
+          curl -s -X DELETE "http://localhost:8080/api/v1/tables/master?assembly=marketdata-emea" \
             -H "Accept: application/json" | jq
 components:
   schemas:
@@ -3325,12 +3637,12 @@ components:
           description: >-
             Defines this column as a foreign key to another column in the same
             schema. Use the form `<table>.<column>`, for example
-            `instruments.sym`. Both columns must use the same datatype, and the
+            `master.sym`. Both columns must use the same datatype, and the
             referenced column must be a primary key of the referenced table (see
             `primaryKeys`). Queries can then select, group by and filter on
             columns of the referenced table using the same `table.column`
             notation.
-          example: instruments.sym
+          example: master.sym
         # anymap:
         #   type: boolean
         #   description: Indicates if nested data can be stored as a memory-mapped anymap file. Compression is not currently supported for anymap columns.
@@ -4391,6 +4703,321 @@ components:
       example:
         region: emea
         assetClass: fx
+
+    MetaRequest:
+      type: object
+      description: Optional routing for a metadata request. Omit both fields to return metadata for every assembly.
+      properties:
+        scope:
+          $ref: '#/components/schemas/ScopeObject'
+        labels:
+          $ref: '#/components/schemas/LabelsObject'
+
+    MetaHeader:
+      type: object
+      description: Response header for a metadata request.
+      properties:
+        corr:
+          type: string
+          description: Correlation ID of the request.
+        logCorr:
+          type: string
+          description: Correlation ID used in service logs.
+        gwNode:
+          type: string
+          description: Gateway that received the request.
+        version:
+          type: integer
+        rcvTS:
+          type: string
+          description: Time the gateway received the request.
+        http:
+          type: string
+          description: Response encoding, `json` or `octet-stream`.
+        api:
+          type: string
+          description: API that served the request.
+        rcNode:
+          type: string
+          description: Resource coordinator that handled the request.
+        aggNode:
+          type: string
+          description: Aggregator that built the response. Absent on errors.
+        rc:
+          type: integer
+          description: Return code. `0` on success.
+        ac:
+          type: integer
+          description: Application code. `0` on success.
+        ai:
+          type: string
+          description: Error message. Empty on success.
+      required:
+      - corr
+      - logCorr
+      - rcvTS
+      - http
+      - api
+      - rc
+      - ac
+      - ai
+
+    MetaResponse:
+      type: object
+      properties:
+        header:
+          $ref: '#/components/schemas/MetaHeader'
+        payload:
+          description: Metadata tables on success; an empty array on error.
+          oneOf:
+          - $ref: '#/components/schemas/MetaPayload'
+          - type: array
+            maxItems: 0
+            items: {}
+      required:
+      - header
+      - payload
+
+    MetaPayload:
+      type: object
+      description: Service metadata as a set of named tables, each an array of rows.
+      properties:
+        rc:
+          type: array
+          description: Resource coordinators and the number of APIs, aggregation functions, assemblies, and schemas each has registered.
+          items:
+            type: object
+            properties:
+              api:
+                type: integer
+              agg:
+                type: integer
+              assembly:
+                type: integer
+              schema:
+                type: integer
+              rc:
+                type: string
+                description: Resource coordinator name.
+              labels:
+                type: array
+                description: Labels of the assemblies the resource coordinator serves.
+                items:
+                  type: object
+                  additionalProperties:
+                    type: string
+              started:
+                type: string
+                description: Time the resource coordinator started.
+        dap:
+          type: array
+          description: Data access processes and the time range each data tier currently covers.
+          items:
+            type: object
+            properties:
+              assembly:
+                type: string
+              instance:
+                type: string
+                description: Data tier, for example `rdb`, `idb`, or `hdb`.
+              startTS:
+                type: string
+                description: Start of the time range the tier covers (inclusive).
+              endTS:
+                type: string
+                description: End of the time range the tier covers (exclusive).
+        api:
+          type: array
+          description: Callable APIs, including custom APIs (UDFs).
+          items:
+            $ref: '#/components/schemas/MetaApi'
+        agg:
+          type: array
+          description: Aggregation functions that combine the results from each data tier.
+          items:
+            type: object
+            properties:
+              aggFn:
+                type: string
+              custom:
+                type: boolean
+                description: '`true` for aggregation functions loaded from custom code.'
+              full:
+                type: boolean
+              metadata:
+                $ref: '#/components/schemas/MetaApiMetadata'
+              procs:
+                type: array
+                items:
+                  type: string
+        assembly:
+          type: array
+          description: Assemblies and their readiness.
+          items:
+            type: object
+            properties:
+              assembly:
+                type: string
+              db:
+                type: string
+              ready:
+                type: boolean
+                description: '`true` when the assembly can serve queries.'
+              tbls:
+                type: array
+                description: Tables in the assembly.
+                items:
+                  type: string
+        schema:
+          type: array
+          description: Table schemas.
+          items:
+            type: object
+            properties:
+              table:
+                type: string
+              assembly:
+                type: array
+                items:
+                  type: string
+              typ:
+                type: string
+                description: Table type, for example `partitioned` or `splayed`.
+              pkCols:
+                type: array
+                description: Primary key columns.
+                items:
+                  type: string
+              prtnCol:
+                type: string
+                description: Partition column. Empty for tables that are not partitioned.
+              sortColsMem:
+                type: array
+                items:
+                  type: string
+              sortColsIDisk:
+                type: array
+                items:
+                  type: string
+              sortColsDisk:
+                type: array
+                items:
+                  type: string
+              isSplayed:
+                type: boolean
+              isPartitioned:
+                type: boolean
+              isSharded:
+                type: boolean
+              description:
+                type: string
+              columns:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    column:
+                      type: string
+                    typ:
+                      type: integer
+                      description: q type number, for example `-12` for timestamp or `-11` for symbol.
+                    description:
+                      type: string
+                    oldName:
+                      type: string
+                    attrMem:
+                      type: string
+                    attrIDisk:
+                      type: string
+                    attrDisk:
+                      type: string
+                    isSerialized:
+                      type: boolean
+                    foreign:
+                      type: string
+                      description: Foreign key target, for example `master.sym`. Empty when not set.
+                    anymap:
+                      type: boolean
+                    backfill:
+                      type: string
+                    encrypt:
+                      type: boolean
+                    vectorIndex:
+                      type: object
+                      nullable: true
+                      description: Vector index settings. `null` when not set.
+
+    MetaApi:
+      type: object
+      properties:
+        api:
+          type: string
+          description: API name, for example `.capmkts.spreadStats`.
+        db:
+          type: array
+          description: Assemblies that serve the API.
+          items:
+            type: string
+        aggFn:
+          type: string
+          description: Aggregation function used to combine results. Empty if none.
+        custom:
+          type: boolean
+          description: '`true` for custom APIs (UDFs) loaded from custom code.'
+        full:
+          type: boolean
+        metadata:
+          $ref: '#/components/schemas/MetaApiMetadata'
+        procs:
+          type: array
+          items:
+            type: string
+
+    MetaApiMetadata:
+      type: object
+      description: Description, parameters, and return type of an API or aggregation function.
+      properties:
+        package:
+          type: string
+        description:
+          type: string
+        params:
+          type: array
+          items:
+            type: object
+            properties:
+              name:
+                type: string
+              type:
+                description: q type number, or a list of accepted q type numbers.
+                oneOf:
+                - type: integer
+                - type: array
+                  items:
+                    type: integer
+              isReq:
+                type: boolean
+                description: '`true` if the parameter is required.'
+              description:
+                type: string
+        return:
+          type: object
+          properties:
+            type:
+              type: integer
+              description: q type number of the result, for example `98` for a table.
+            description:
+              type: string
+        misc:
+          type: object
+          additionalProperties: true
+        aggReturn:
+          type: object
+          properties:
+            type:
+              type: integer
+            description:
+              type: string
 
     ListTablesResponse:
       allOf:

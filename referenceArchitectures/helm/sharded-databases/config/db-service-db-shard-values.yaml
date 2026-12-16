@@ -1,4 +1,5 @@
 # Common values for every DB Service database shard.
+# Anchor to set common values for the subcharts in this reference architecture.
 .common_values: &common_values
   imagePullSecrets:
     - name: kx-pull-secret
@@ -10,32 +11,74 @@
   #  - kx.lic
   kxLicenseName: "k4.lic"
 
+# Values for the db subchart.
+# @default -- `{}`
 db:
+  # Common values from the anchor at the top.
   <<: *common_values
 
+  # DB Service database storage configuration.
+  # This must be configured before deployment.
+  # @default -- `{}`
   db:
+    # Intraday persistent storage configuration.
+    # @default -- `{}`
     idb:
+      # -- StorageClass used for the IDB persistent data storage.
+      # `sharedfiles` must exist and support ReadWriteMany access.
+      # More information: https://kubernetes.io/docs/concepts/storage/storage-classes/
       storageClassName: "sharedfiles"
+      # -- Size of the intraday persistent storage.
       size: "2Gi"
+
+    # HDB tier 1 persistent storage configuration.
+    # @default -- `{}`
     hdbt1:
+      # -- StorageClass used for the HDB persistent data storage.
+      # `sharedfiles` must exist and support ReadWriteMany access.
+      # More information: https://kubernetes.io/docs/concepts/storage/storage-classes/
       storageClassName: "sharedfiles"
+      # -- Size of the HDB tier 1 persistent storage.
       size: "2Gi"
+
+    # File-import staging storage configuration.
+    # @default -- `{}`
     imports:
+      # -- Enables a persistent staging volume for file imports.
       enabled: true
+      # -- Path at which the import staging volume is mounted.
       mountPath: /imports
+      # -- StorageClass used for the import staging volume.
+      # `sharedfiles` must exist and support ReadWriteMany access.
       storageClassName: "sharedfiles"
+      # -- Size of the import staging volume.
       size: "1Gi"
 
+  # -- Defines the RT stream associated with each DB Service database shard.
   stream:
     prefix: "rt-"
+    # -- RT runs in single-replica mode for each shard in this example.
     replicas: 1
 
+  # Data Access configuration.
+  # @default -- `{}`
   dbsDa:
+    # Common image-pull and license values from the anchor at the top.
     <<: *common_values
+
+    # -- RC address used to make every shard available through the shared gateway.
     rcAddr: "db-service-api-gw-rc:5050"
+
+    # Service and port used by the DA.
     service:
       port: 5080
-    allowedSbxApis: .query.q,.query.sql
+
+    # -- Free-form query APIs available on the DA.
+    # Each API has security and performance implications.
+    allowedSbxApis: .query.q,.query.sql,.kxi.sql,.kxi.qsql,.kxi.sql2
+
+    # -- Environment variables for the DA.
+    # If this list is overridden, include all required default values.
     envs:
       - name: QLIC
         value: /opt/kx/lic
@@ -43,10 +86,32 @@ db:
         value: text
       - name: KXI_LOG_LEVELS
         value: default:trace
+      # Packages: KXI_PACKAGES lists the packages this process loads from the shared packages volume,
+      # separated by commas with no spaces. See "Add custom code" in the README.
+      - name: KX_PACKAGE_PATH
+        value: /packages
+      - name: KXI_PACKAGES
+        value: ""
 
+    # Mounts the shared packages volume. The db-service-api chart creates it, so deploy the gateway first.
+    volumes:
+      - name: packages
+        persistentVolumeClaim:
+          claimName: db-service-sharded-packages
+    volumeMounts:
+      - name: packages
+        mountPath: /packages
+        readOnly: true
+
+  # Storage Manager configuration.
+  # @default -- `{}`
   dbsSm:
+    # Service and port used by the SM.
     service:
       port: 20001
+
+    # -- Environment variables for the SM.
+    # If this list is overridden, include all required default values.
     envs:
       - name: QLIC
         value: /opt/kx/lic
@@ -56,15 +121,38 @@ db:
         value: text
       - name: KXI_LOG_LEVELS
         value: default:trace
+      # Packages: KXI_PACKAGES lists the packages this process loads from the shared packages volume,
+      # separated by commas with no spaces. See "Add custom code" in the README.
+      - name: KX_PACKAGE_PATH
+        value: /packages
+      - name: KXI_PACKAGES
+        value: ""
 
+    # Mounts the shared packages volume. The db-service-api chart creates it, so deploy the gateway first.
+    # It is writable here so that `kubectl cp` can copy packages in through a Storage Manager pod.
+    volumes:
+      - name: packages
+        persistentVolumeClaim:
+          claimName: db-service-sharded-packages
+    volumeMounts:
+      - name: packages
+        mountPath: /packages
+
+# Values for the rt subchart.
+# @default -- `{}`
 rt:
+  # Common values from the anchor at the top.
   <<: *common_values
 
+  # -- Overrides the RT image information.
   image:
-    tag: "1.18.0"
+    tag: "1.20.0"
 
+  # -- RT runs in single-replica mode for each shard in this example.
   replicaCount: 1
 
+  # -- Additional RT environment variables.
+  # See the RT configuration documentation for available options.
   envs:
     - name: RT_LOGLEVEL_CONSOLE
       value: "INFO"
@@ -73,8 +161,14 @@ rt:
     - name: RT_LOG_LEADER
       value: "1"
 
+  # Additional service for exposing RT outside the cluster.
+  # @default -- `{}`
   externalService:
+    # -- External RT services are disabled by default.
     enabled: false
 
+  # RT persistence configuration.
+  # @default -- `{}`
   persistence:
+    # -- Storage capacity requested by each RT PersistentVolumeClaim.
     capacity: 2Gi

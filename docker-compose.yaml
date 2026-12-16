@@ -70,6 +70,7 @@ services:
       - ./data/db:/db:ro
       - ./data/logs:/logs
       - ./code:/code:ro
+      - ./packages:/packages:ro
     networks:
       - kx-db
     environment:
@@ -90,6 +91,8 @@ services:
       - KXI_LOG_FORMAT=text
       - KXI_SG_RC_ADDR=kx-db-rc:5050
       - KXI_SM_ADDR=kx-db-sm:20001
+      - KX_PACKAGE_PATH=/packages
+      - KXI_PACKAGES=fsi-lib
     image: ${DS_REGISTRY}kxi-da-single:${DS_TAG}
 
   kx-db-rc:
@@ -99,6 +102,8 @@ services:
     mem_limit: ${DS_RC_MEM_LIMIT:-0}
     tty: true
     stdin_open: true
+    volumes:
+      - ./packages:/packages:ro
     networks:
       - kx-db
     environment:
@@ -112,6 +117,8 @@ services:
       - KXI_LOG_FORMAT=text
       - KXI_NAME=sg_rc
       - KXI_PORT=5050
+      - KX_PACKAGE_PATH=/packages
+      - KXI_PACKAGES=fsi-lib
     image: ${DS_REGISTRY}kxi-sg-rc:${DS_TAG}
 
   kx-db-agg:
@@ -123,6 +130,7 @@ services:
     stdin_open: true
     volumes:
       - ./code:/code:ro
+      - ./packages:/packages:ro
     networks:
       - kx-db
     environment:
@@ -138,6 +146,8 @@ services:
       - KXI_LATE_DATA=true
       - KXI_LOG_FORMAT=text
       - KXI_SG_RC_ADDR=kx-db-rc:5050
+      - KX_PACKAGE_PATH=/packages
+      - KXI_PACKAGES=fsi-lib
     image: ${DS_REGISTRY}kxi-sg-agg:${DS_TAG}
 
   kx-db-gw:

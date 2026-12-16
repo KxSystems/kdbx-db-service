@@ -1,6 +1,9 @@
 # Default values for db-service-api.
 # This chart deploys the common DB Service gateway used by the sharded databases.
+# This is a YAML-formatted file.
+# Declare variables to be passed into the subchart templates.
 
+# Anchor to set common values for the subcharts in this reference architecture.
 .common_values: &common_values
   imagePullSecrets:
     - name: kx-pull-secret
@@ -12,19 +15,34 @@
   #  - `"kx.lic"`
   kxLicenseName: "kc.lic"
 
+# Values for the gw subchart.
+# @default -- `{}`
 gw:
+  # Common values from the anchor at the top.
   <<: *common_values
 
+  # Resource Coordinator configuration.
+  # @default -- `{}`
   dbsRc:
+    # -- Overrides the RC image information.
     image:
+      # -- RC image tag.
       tag: "0.1.1-beta.1"
 
+    # Service and port used by the RC.
+    # @default -- `{}`
     service:
+      # -- Exposed RC service port.
       port: 5050
 
-    allowedSbxApis: .query.q,.query.sql
+    # -- Free-form query APIs available on the RC.
+    # Each API has security and performance implications.
+    allowedSbxApis: .query.q,.query.sql,.kxi.sql,.kxi.qsql,.kxi.sql2
 
+    # -- Environment variables for the Resource Coordinator.
+    # If this list is overridden, include all required default values.
     envs:
+      # -- Allows results from available shards when another routed DA is unavailable.
       - name: KXI_ALLOW_PARTIAL_LABELS
         value: "true"
       - name: KXI_LOG_FORMAT
@@ -32,17 +50,30 @@ gw:
       - name: KXI_LOG_LEVELS
         value: default:trace
 
+  # Service Gateway configuration.
+  # @default -- `{}`
   dbsSg:
+    # -- Overrides the Service Gateway image information.
     image:
+      # -- Service Gateway image tag.
       tag: "0.1.1-beta.1"
 
+    # -- Number of Service Gateway replicas.
     replicaCount: 1
 
+    # Service Gateway service configuration.
+    # @default -- `{}`
     service:
+      # -- Kubernetes Service type.
       type: ClusterIP
+
+      # Exposed Service Gateway ports.
       ports:
+        # -- Internal qIPC port.
         qipc: 5040
+        # -- REST/HTTP port.
         http: 8080
+        # -- External qIPC port used when custom IPC authorization is enabled.
         qipcext: 5051
 
     # Storage Manager addresses made available to the Service Gateway.
@@ -57,6 +88,8 @@ gw:
       - name: fx_americas
         addr: db-service-db-fx-americas-db-sm:20001
 
+    # -- Environment variables for the Service Gateway.
+    # If this list is overridden, include all required default values.
     envs:
       - name: KXI_LOG_FORMAT
         value: text
@@ -64,23 +97,51 @@ gw:
         value: default:trace
       - name: KXI_SCOPE_AFFINITY
         value: soft
+      # -- Enables CORS headers for external domains.
       - name: KXI_SG_CORS_ENABLED
         value: "false"
+      # -- Comma-separated list of remote domains allowed by CORS.
       - name: KXI_SG_CORS_ORIGINS
         value: ""
 
+  # Aggregator configuration.
+  # @default -- `{}`
   dbsAgg:
+    # -- Overrides the Aggregator image information.
     image:
+      # -- Aggregator image tag.
       tag: "0.1.1-beta.1"
 
+    # -- Number of Aggregator replicas.
     replicaCount: 1
 
+    # Aggregator service configuration.
+    # @default -- `{}`
     service:
+      # -- Kubernetes Service type.
       type: ClusterIP
+      # -- Exposed Aggregator service port.
       port: 5060
 
+    # -- Environment variables for the Aggregator.
+    # If this list is overridden, include all required default values.
     envs:
       - name: KXI_LOG_FORMAT
         value: text
       - name: KXI_LOG_LEVELS
         value: default:trace
+
+# Shared packages volume. This chart creates the claim `db-service-sharded-packages`. The gateway pods and
+# the Data Access and Storage Manager pods of every shard mount it at /packages.
+# @default -- `{}`
+packages:
+  # -- StorageClass used for the shared packages volume.
+  # `sharedfiles` must exist and support ReadWriteMany access. Use the StorageClass that the shards use.
+  storageClassName: "sharedfiles"
+
+  # -- Persistent Volume Claim access modes for the shared packages volume.
+  accessModes:
+    - ReadWriteMany
+
+  # -- Size of the shared packages volume.
+  size: "1Gi"

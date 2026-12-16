@@ -1,0 +1,20 @@
+{{- /*
+Shared packages volume. The Aggregator, Resource Coordinator, Data Access and Storage Manager
+pods mount it at /packages. It uses the StorageClass and access modes of the HDB tier, which
+those pods already share. The guide copies packages to it with kubectl cp.
+*/ -}}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: db-service-single-packages
+  annotations:
+    helm.sh/resource-policy: keep
+  labels:
+    {{- include "db-service-single-database.labels" . | nindent 4 }}
+spec:
+  accessModes:
+    {{- toYaml .Values.db.db.hdbt1.accessModes | nindent 4 }}
+  storageClassName: {{ .Values.db.db.hdbt1.storageClassName }}
+  resources:
+    requests:
+      storage: {{ .Values.packages.size }}

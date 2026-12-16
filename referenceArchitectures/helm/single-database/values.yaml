@@ -35,7 +35,7 @@ gw:
     # -- Sets the available free string queries available for the RC.
     # Each has security and performance implications.
     # See the DB Service documentation for more information.
-    allowedSbxApis: .kxi.sql,.kxi.qsql,.kxi.sql2
+    allowedSbxApis: .query.q,.query.sql,.kxi.sql,.kxi.qsql,.kxi.sql2
 
     # -- Default common environment variables for the Resource Coordinator.
     # Additional ENVs can be added and these overridden in custom values files.
@@ -45,6 +45,22 @@ gw:
         value: text
       - name: KXI_LOG_LEVELS
         value: default:trace
+      # Packages: KXI_PACKAGES lists the packages this process loads from the shared packages volume,
+      # separated by commas with no spaces. See "Add custom code" in the README.
+      - name: KX_PACKAGE_PATH
+        value: /packages
+      - name: KXI_PACKAGES
+        value: ""
+
+    # Mounts the shared packages volume, which this chart creates.
+    volumes:
+      - name: packages
+        persistentVolumeClaim:
+          claimName: db-service-single-packages
+    volumeMounts:
+      - name: packages
+        mountPath: /packages
+        readOnly: true
 
   # Default Service Gateway configuration for DB Service gateway chart components.
   # @default -- `{}`
@@ -151,6 +167,22 @@ gw:
       # Custom q code can be loaded into the aggregator from mounted file systems
       #  - name: KXI_CUSTOM_FILE
       #    value: /opt/kx/dev/custom_agg_api.q
+      # Packages: KXI_PACKAGES lists the packages this process loads from the shared packages volume,
+      # separated by commas with no spaces. See "Add custom code" in the README.
+      - name: KX_PACKAGE_PATH
+        value: /packages
+      - name: KXI_PACKAGES
+        value: ""
+
+    # Mounts the shared packages volume, which this chart creates.
+    volumes:
+      - name: packages
+        persistentVolumeClaim:
+          claimName: db-service-single-packages
+    volumeMounts:
+      - name: packages
+        mountPath: /packages
+        readOnly: true
 
 # Values for db sub-chart
 # @default -- `{}`
@@ -242,7 +274,7 @@ db:
     # -- Sets the available free string queries available for the DA.
     # Each has security and performance implications.
     # See the DB Service documentation for more information.
-    allowedSbxApis: .kxi.sql,.kxi.qsql,.kxi.sql2
+    allowedSbxApis: .query.q,.query.sql,.kxi.sql,.kxi.qsql,.kxi.sql2
 
     # -- Defines whether DB Service is secured to prevent qsql-based string executions.
     # If enabled only API function queries will be allowed on the DB Service.
@@ -275,6 +307,22 @@ db:
       # See the DB Service documentation for more information.
       # - name: RT_REPLICAS
       #   value: 1
+      # Packages: KXI_PACKAGES lists the packages this process loads from the shared packages volume,
+      # separated by commas with no spaces. See "Add custom code" in the README.
+      - name: KX_PACKAGE_PATH
+        value: /packages
+      - name: KXI_PACKAGES
+        value: ""
+
+    # Mounts the shared packages volume, which this chart creates.
+    volumes:
+      - name: packages
+        persistentVolumeClaim:
+          claimName: db-service-single-packages
+    volumeMounts:
+      - name: packages
+        mountPath: /packages
+        readOnly: true
 
   dbsSm:
     image:
@@ -294,6 +342,22 @@ db:
         value: text
       - name: KXI_LOG_LEVELS
         value: default:trace
+      # Packages: KXI_PACKAGES lists the packages this process loads from the shared packages volume,
+      # separated by commas with no spaces. See "Add custom code" in the README.
+      - name: KX_PACKAGE_PATH
+        value: /packages
+      - name: KXI_PACKAGES
+        value: ""
+
+    # Mounts the shared packages volume, which this chart creates. It is writable here so that
+    # `kubectl cp` can copy packages in through the Storage Manager pod.
+    volumes:
+      - name: packages
+        persistentVolumeClaim:
+          claimName: db-service-single-packages
+    volumeMounts:
+      - name: packages
+        mountPath: /packages
 
 # Values for rt sub-chart
 # @default -- `{}`
@@ -302,7 +366,7 @@ rt:
   <<: *common_values
 
   image:
-    tag: "1.18.0"
+    tag: "1.20.0"
 
   # -- This sets the `replicaSet` count.
   # More information can be found here: https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#replicas-and-scaling
@@ -374,139 +438,9 @@ rt:
     # -- Specifies the storage capacity request for the Persistent Volume Claim.
     capacity: 2Gi
 
-# Optional streaming P&L workflow.
-streamingPnl:
-  enabled: false
-
-  # Deploy all three streaming workloads using either "python" or "q".
-  implementation: python
-
-  imageRegistry: ""
-  imageTag: local
-
-  imagePullSecrets:
-    - name: kx-pull-secret
-
-  persistence:
-    enabled: true
-    storageClassName: ""
-    accessModes:
-      - ReadWriteOnce
-    size: 1Gi
-
-  rt:
-    logLevel: error
-
-  q:
-    # This dedicated workload image contains q, an unpacked rt.qpk, and the
-    # three q scripts, including the P&L RTE. Build it with
-    # workflows/streaming-pnl/build-images.sh.
-    rtQpkDir: /opt/kx/app/rt
-    image:
-      repository: sim-streaming-pnl-q
-      # Leave empty to inherit streamingPnl.imageTag.
-      tag: ""
-      pullPolicy: IfNotPresent
-
-  simulation:
-    # Leave empty to use the built-in 15-instrument universe.
-    symbols: ""
-    tickerSuffix: US
-    exchange: US
-    currency: USD
-
-  workloads:
-    marketdata:
-      subscribe: false
-      qSubscribe: false
-      image:
-        repository: sim-marketdata
-        pullPolicy: IfNotPresent
-      env:
-        - name: RT_CLIENT_NAME
-          value: dbs-mdpub
-        - name: MD_TABLE
-          value: mdquote
-        - name: MD_TICK_INTERVAL
-          value: "1.0"
-        - name: MD_VOL_BPS
-          value: "5"
-        - name: MD_SPREAD_BPS
-          value: "2"
-        - name: MD_MEAN_REVERT
-          value: "0.02"
-        - name: MD_SEED
-          value: ""
-        - name: MD_LOG_EVERY
-          value: "100"
-      resources: {}
-
-    oms:
-      subscribe: false
-      qSubscribe: false
-      image:
-        repository: sim-oms
-        pullPolicy: IfNotPresent
-      env:
-        - name: RT_CLIENT_NAME
-          value: dbs-omspub
-        - name: OMS_TABLE
-          value: omstrade
-        - name: OMS_TRADES_PER_SEC
-          value: "3"
-        - name: OMS_BOOKS
-          value: ALPHA,BETA,GAMMA,DELTA,MACRO
-        - name: OMS_REF_SOURCE
-          value: dbservice
-        - name: OMS_DBS_ENDPOINT
-          value: "http://{{ .Release.Name }}-gw-sg:8080"
-        - name: OMS_DBS_QIPC_ENDPOINT
-          value: "{{ .Release.Name }}-gw-sg:5040"
-        - name: OMS_REF_TABLE
-          value: mdquote
-        - name: OMS_REF_LOOKBACK_SECS
-          value: "60"
-        - name: OMS_REF_LIMIT
-          value: "5000"
-        - name: OMS_REF_REFRESH_SECS
-          value: "1"
-        - name: OMS_SLIPPAGE_BPS
-          value: "1"
-        - name: OMS_SEED
-          value: ""
-        - name: OMS_LOG_EVERY
-          value: "50"
-      resources: {}
-
-    # The P&L workload is an RTE: it subscribes to the two input tables,
-    # maintains keyed state, and republishes derived pnlstate rows.
-    pnl:
-      subscribe: true
-      qSubscribe: true
-      image:
-        repository: sim-pnl
-        pullPolicy: IfNotPresent
-      env:
-        - name: RT_SUB_POSITION
-          value: "0"
-        - name: PNL_PUB_CLIENT_NAME
-          value: dbs-pnlpub
-        - name: PNL_SUB_CLIENT_NAME
-          value: dbs-pnlsub
-        - name: PNL_TABLE
-          value: pnlstate
-        - name: PNL_QUOTE_TABLE
-          value: mdquote
-        - name: PNL_TRADE_TABLE
-          value: omstrade
-        - name: PNL_KEY
-          value: sym+book
-        - name: PNL_MARK_PRICE
-          value: mid
-        - name: PNL_MIN_PUBLISH_INTERVAL
-          value: "5"
-        - name: PNL_WARMUP_LAG
-          value: "5"
-        - name: PNL_LOG_EVERY
-          value: "100"
-      resources: {}
+# Shared packages volume. This chart creates the claim `db-service-single-packages` with the StorageClass
+# and access modes of the HDB tier (`db.db.hdbt1`), so it needs no storage settings of its own.
+# @default -- `{}`
+packages:
+  # -- Size of the shared packages volume.
+  size: "1Gi"

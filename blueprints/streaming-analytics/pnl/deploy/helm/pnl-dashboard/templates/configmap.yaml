@@ -1,0 +1,11 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "pnl-dashboard.prefix" . }}-shim-script
+  labels:
+    {{- include "pnl-dashboard.labels" . | nindent 4 }}
+    app.kubernetes.io/component: pnl-dashboard-shim
+data:
+  pnl_shim.q: |-
+    {{- required "Supply the Dashboard shim with --set-file shim.source=/path/to/pnl_shim.q" .Values.shim.source | nindent 4 }}

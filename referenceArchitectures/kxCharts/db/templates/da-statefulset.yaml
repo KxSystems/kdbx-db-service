@@ -73,7 +73,7 @@ spec:
             - name: KXI_LOG_CONFIG
               value: /opt/kx/config/qlog.json
             - name: KXI_NAME
-              value: dap
+              value: {{ include "db.fullname" . }}-da
             - name: KXI_PORT
               value: {{ .Values.dbsDa.service.port | quote }}
             - name: KXI_LATE_DATA

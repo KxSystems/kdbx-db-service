@@ -137,7 +137,7 @@ dbsRc:
   # -- Sets the available free string queries available for the RC.
   # Each has security and performance implications.
   # See the DB Service documentation for more information.
-  allowedSbxApis: .query.q,.query.sql
+  allowedSbxApis: .query.q,.query.sql,.kxi.sql,.kxi.qsql,.kxi.sql2
 
   # -- Default common environment variables for the Resource Coordinator.
   # Additional ENVs can be added and these overridden in custom values files.
@@ -213,7 +213,7 @@ dbsSg:
   volumes: []
 
   # -- Storage Manager addresses made available to the Service Gateway.
-  # Entries are rendered as KXI_SG_SM_ADDR_<name>=<addr>.
+  # Entries are rendered as `KXI_SG_SM_ADDR_<name>=<addr>`.
   # @default -- `[]`
   smAddrs: []
 

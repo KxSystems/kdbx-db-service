@@ -1,0 +1,19 @@
+{
+  "type": "partitioned", "prtnCol": "ts",
+  "sortColsDisk": ["sym"], "sortColsOrd": ["sym"],
+  "columns": [
+    {"name": "trddate",   "type": "date",      "description": "Trade date"},
+    {"name": "ts",        "type": "timestamp", "attrDisk": "parted", "description": "Tick timestamp (UTC)"},
+    {"name": "sym",       "type": "symbol",    "attrMem": "grouped", "attrDisk": "parted", "description": "Instrument symbol"},
+    {"name": "ticker", "type": "symbol",    "description": "vendor-style ticker"},
+    {"name": "exch",      "type": "symbol",    "description": "Exchange / composite code"},
+    {"name": "ccy",       "type": "symbol",    "description": "Quote currency"},
+    {"name": "bid",       "type": "float",     "description": "Best bid price"},
+    {"name": "bidsize",   "type": "long",      "description": "Best bid size"},
+    {"name": "ask",       "type": "float",     "description": "Best ask price"},
+    {"name": "asksize",   "type": "long",      "description": "Best ask size"},
+    {"name": "lastpx",    "type": "float",     "description": "Last trade price"},
+    {"name": "lastsize",  "type": "long",      "description": "Last trade size"},
+    {"name": "volume",    "type": "long",      "description": "Cumulative session volume"}
+  ]
+}

@@ -1,0 +1,11 @@
+# Match the existing DB Service deployment. The blueprint is a separate release.
+dbService:
+  release: db-service-single
+
+rt:
+  stream: db-service-single
+  replicas: 3
+
+# Match the licence already stored in the kx-license secret.
+license:
+  fileName: k4.lic

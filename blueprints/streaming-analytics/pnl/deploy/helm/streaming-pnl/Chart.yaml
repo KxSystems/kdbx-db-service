@@ -1,0 +1,6 @@
+apiVersion: v2
+name: streaming-pnl
+description: Python or q P&L workloads for an existing DB Service deployment
+type: application
+version: 0.1.0
+appVersion: "1.0.0"
