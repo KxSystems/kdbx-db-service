@@ -2321,7 +2321,6 @@ paths:
               example:
                 jobId: d9726870-1c5c-0d13-4b90-be5fbcb2ad2f
                 status: completed
-                statusUri: /api/v1/jobs/d9726870-1c5c-0d13-4b90-be5fbcb2ad2f
                 startedAt: '2026-03-30T13:37:44.365774085'
                 finishedAt: null
                 table: quote
@@ -2613,7 +2612,6 @@ paths:
               example:
                 jobId: c4ceac2c-664a-ce9c-aa5c-b1498f850d22
                 status: completed
-                statusUri: /api/v1/jobs/c4ceac2c-664a-ce9c-aa5c-b1498f850d22
                 startedAt: '2026-03-31T05:36:22.900404270'
                 finishedAt: null
                 table: master
@@ -3720,49 +3718,6 @@ components:
           required: [corrId, updatedAt]
           additionalProperties: false
       additionalProperties: false
-    DropTableResponse:
-      allOf:
-      - $ref: '#/components/schemas/SuccessEnvelope'
-      - type: object
-        properties:
-          data:
-            type: object
-            additionalProperties: false
-            properties:
-              jobId:
-                type: string
-                description: Job identifier for tracking the schema change.
-              status:
-                type: string
-                enum: [pending, running, completed, failed, canceled]
-              statusUri:
-                type: string
-                format: uri-reference
-              startedAt:
-                type: string
-                format: date-time
-                description: Time the job started processing.
-              finishedAt:
-                type: string
-                format: date-time
-                nullable: true
-                description: Time the job finished; null while still running.
-              table:
-                type: string
-              warnings:
-                type: array
-                items:
-                  type: string
-            required:
-            - jobId
-            - status
-            - statusUri
-            - startedAt
-            - finishedAt
-            - table
-            - warnings
-        required:
-        - data
 
     CreateTableResponse:
       allOf:
@@ -3815,10 +3770,6 @@ components:
         status:
           type: string
           description: Status of the schema change. One of pending, processing, completed, errored.
-        statusUri:
-          type: string
-          format: uri-reference
-          description: Relative URI of the job status resource for this schema change.
         startedAt:
           type: string
           format: date-time
@@ -3842,7 +3793,6 @@ components:
       required:
       - jobId
       - status
-      - statusUri
       - startedAt
       - finishedAt
       - table
@@ -3863,40 +3813,6 @@ components:
             required:
             - table
             - rowsInserted
-            additionalProperties: false
-        required:
-        - data
-
-    BatchIngestAcceptedResponse:
-      allOf:
-      - $ref: '#/components/schemas/SuccessEnvelope'
-      - type: object
-        properties:
-          data:
-            type: object
-            properties:
-              jobId:
-                type: string
-                description: Job identifier for tracking the batch ingest.
-              status:
-                type: string
-              statusUri:
-                type: string
-                description: Relative URI to poll for job status.
-                format: uri-reference
-              startedAt:
-                type: string
-                format: date-time
-                description: Time the job started processing.
-              finishedAt:
-                type: string
-                format: date-time
-                nullable: true
-                description: Time the job finished; null while still running.
-            required:
-            - jobId
-            - status
-            - statusUri
             additionalProperties: false
         required:
         - data

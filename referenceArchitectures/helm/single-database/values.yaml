@@ -27,7 +27,7 @@ gw:
   # @default -- `{}`
   dbsRc:
     image:
-      tag: "0.1.1-beta.1"
+      tag: "latest"
 
     service:
       port: 5050
@@ -41,6 +41,8 @@ gw:
     # Additional ENVs can be added and these overridden in custom values files.
     # If overriding `envs`, ensure you include all the default values.
     envs:
+      - name: KXDB_ENABLED
+        value: "true"
       - name: KXI_LOG_FORMAT
         value: text
       - name: KXI_LOG_LEVELS
@@ -66,7 +68,7 @@ gw:
   # @default -- `{}`
   dbsSg:
     image:
-      tag: "0.1.1-beta.1"
+      tag: "latest"
 
     # -- This sets the number of replicas for the Service Gateway.
     # More information can be found here: https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#replicas-and-scaling
@@ -119,7 +121,7 @@ gw:
   # @default -- `{}`
   dbsAgg:
     image:
-      tag: "0.1.1-beta.1"
+      tag: "latest"
 
     # -- This sets the number of replicas for the Aggregator.
     # More information can be found here: https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#replicas-and-scaling
@@ -160,6 +162,8 @@ gw:
     # Additional ENVs can be added and these overridden in custom values files.
     # If overriding `envs`, ensure you include all the default values.
     envs:
+      - name: KXDB_ENABLED
+        value: "true"
       - name: KXI_LOG_FORMAT
         value: text
       - name: KXI_LOG_LEVELS
@@ -242,7 +246,7 @@ db:
   # @default -- `{}`
   dbsDa:
     image:
-      tag: "0.1.1-beta.1"
+      tag: "latest"
 
     # -- This sets the number of replicas for the DA.
     # More information can be found here: https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#replicas-and-scaling
@@ -326,7 +330,7 @@ db:
 
   dbsSm:
     image:
-      tag: "0.1.1-beta.1"
+      tag: "latest"
 
     service:
       port: 20001
@@ -366,7 +370,7 @@ rt:
   <<: *common_values
 
   image:
-    tag: "1.20.0"
+    tag: "latest"
 
   # -- This sets the `replicaSet` count.
   # More information can be found here: https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#replicas-and-scaling

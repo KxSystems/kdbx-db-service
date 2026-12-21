@@ -27,7 +27,7 @@ gw:
     # -- Overrides the RC image information.
     image:
       # -- RC image tag.
-      tag: "0.1.1-beta.1"
+      tag: "latest"
 
     # Service and port used by the RC.
     # @default -- `{}`
@@ -56,7 +56,7 @@ gw:
     # -- Overrides the Service Gateway image information.
     image:
       # -- Service Gateway image tag.
-      tag: "0.1.1-beta.1"
+      tag: "latest"
 
     # -- Number of Service Gateway replicas.
     replicaCount: 1
@@ -110,7 +110,7 @@ gw:
     # -- Overrides the Aggregator image information.
     image:
       # -- Aggregator image tag.
-      tag: "0.1.1-beta.1"
+      tag: "latest"
 
     # -- Number of Aggregator replicas.
     replicaCount: 1

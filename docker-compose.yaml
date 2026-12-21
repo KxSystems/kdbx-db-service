@@ -39,6 +39,7 @@ services:
       - ./data/db:/db
       - ./data/imports:/imports
       - ./data/logs:/logs
+      - ./packages:/packages:ro
     networks:
       - kx-db
     environment:
@@ -57,6 +58,8 @@ services:
       - KXI_SECURE_ENABLED=false
       - KXI_LATE_DATA=true
       - KXI_LOG_FORMAT=text
+      - KX_PACKAGE_PATH=/packages
+      - KXI_PACKAGES=fsi-lib
     image: ${DS_REGISTRY}kxi-sm-single:${DS_TAG}
 
   kx-db-da:
