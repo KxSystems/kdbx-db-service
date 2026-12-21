@@ -146,7 +146,7 @@ rt:
 
   # -- Overrides the RT image information.
   image:
-    tag: "1.20.0"
+    tag: "latest"
 
   # -- RT runs in single-replica mode for each shard in this example.
   replicaCount: 1

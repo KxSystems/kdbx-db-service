@@ -83,7 +83,7 @@ db:
     # -- Overrides the DA image information.
     image:
       # -- DA image tag.
-      tag: "0.1.1-beta.1"
+      tag: "latest"
 
     # -- Number of DA replicas.
     replicaCount: 1
@@ -127,7 +127,7 @@ db:
     # -- Overrides the SM image information.
     image:
       # -- SM image tag.
-      tag: "0.1.1-beta.1"
+      tag: "latest"
 
     # Service and port used by the SM.
     # @default -- `{}`
@@ -153,7 +153,7 @@ rt:
 
   # -- Overrides the RT image information.
   image:
-    tag: "1.20.0"
+    tag: "latest"
 
   # -- Number of RT replicas.
   replicaCount: 3
